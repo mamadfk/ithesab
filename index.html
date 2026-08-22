@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
+
 <head>
     <meta charset="UTF-8">
     <title>حسابداری IT حرفه‌ای</title>
@@ -8,12 +9,14 @@
     <script src="node_modules/chart.js/dist/chart.umd.js"></script>
     <script src="node_modules/html2pdf.js/dist/html2pdf.bundle.min.js"></script>
 </head>
+
 <body>
     <div class="toolbar">
         <button class="btn" onclick="showPanel('home')">🏠داشبورد</button>
         <button class="btn" onclick="showPanel('reportsPanel')">📑 گزارشات</button>
         <button class="btn" onclick="showPanel('invoicePanel')">🧾 صدور فاکتور</button>
         <div style="flex-grow: 1;"></div>
+        <button class="btn" onclick="showPanel('systemLogsPanel')">🛡️ سوابق سیستم</button>
         <button class="btn" onclick="showPanel('settingsPanel')">⚙️ تنظیمات</button>
         <button class="btn" onclick="createBackup()">💾 بکاپ</button>
         <button class="btn" onclick="restoreBackup()">♻️ بازیابی</button>
@@ -50,20 +53,18 @@
                     <div id="calcResult" class="installment-result" style="display:none;"></div>
                 </div>
             </div>
-            <!-- چارت -->
-        <!-- چارت (آپدیت شده) -->
-        <!-- چارت و فیلتر زمانی -->
+            
+            <!-- چارت و فیلتر زمانی -->
             <div class="chart-container">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:15px;">
                     <h3>📊 وضعیت مالی (بازه انتخابی)</h3>
-                    
                     <div style="display:flex; gap:10px; align-items:center; background:#252525; padding:5px 10px; border-radius:8px;">
                         <span style="font-size:12px; color:#aaa;">از:</span>
                         <div style="position:relative;">
                             <input type="text" id="chartDateFrom" class="pdate-input" placeholder="انتخاب کنید..." style="width:90px; padding:5px; margin:0; font-size:12px; border:none; background:#333; color:white; border-radius:4px;">
                             <input type="hidden" id="chartDateFromUnix">
                         </div>
-                        
+
                         <span style="font-size:12px; color:#aaa;">تا:</span>
                         <div style="position:relative;">
                             <input type="text" id="chartDateTo" class="pdate-input" placeholder="انتخاب کنید..." style="width:90px; padding:5px; margin:0; font-size:12px; border:none; background:#333; color:white; border-radius:4px;">
@@ -88,6 +89,7 @@
             </div>
             <input type="text" id="searchBuy" onkeyup="renderInventory()" placeholder="🔍 جستجو در کالاها..." style="width:200px; margin:0;">
             <button class="btn btn-primary" onclick="openBuyModal()">+ کالا جدید</button>
+            <button class="btn" style="background:#0056b3; border-color:#004085; color:white;" onclick="openKitModal()">⚙️+ پکیج ترکیبی</button>
         </div>
         <hr style="border-color:#333; margin:15px 0;">
         <div id="inventoryGrid" class="grid"></div>
@@ -111,7 +113,10 @@
             <label>نام خریدار:</label><input type="text" id="buyerNameInput" placeholder="نام مشتری...">
         </div>
         <div style="margin-top:20px; display:flex; justify-content:space-between;">
-            <div style="font-size:16px;">سود این فروش: <span id="totalProfitDisplay" style="font-weight:bold;">0</span> <span id="percentDisplay"></span></div>
+            <div style="font-size:16px; display:flex; gap:25px; background:#252525; padding:10px 20px; border-radius:8px; border:1px solid #444;">
+                <div>مبلغ کل فاکتور: <span id="totalSellAmountDisplay" style="font-weight:bold; color:#fff;">0</span> تومان</div>
+                <div>سود فاکتور: <span id="totalProfitDisplay" style="font-weight:bold; color:#00ff00;">0</span> <span id="percentDisplay" style="font-size:12px; color:#aaa;"></span></div>
+            </div>
             <div>
                 <button class="btn" onclick="showPanel('sellPanel')">بازگشت</button>
                 <button class="btn btn-primary" onclick="submitSale()">✅ ثبت فروش</button>
@@ -128,7 +133,7 @@
                 <button class="btn" onclick="showInvoiceTab('invoiceSettings')">⚙️ مشخصات فروشگاه</button>
             </div>
         </div>
-        
+
         <!-- تب تنظیمات فروشگاه -->
         <div id="invoiceSettings" style="display:none;">
             <h3>تنظیمات سربرگ فاکتور</h3>
@@ -153,12 +158,21 @@
 
         <!-- تب فاکتور جدید -->
         <div id="newInvoice">
+            <!-- دراپ باکس برای لود فاکتور -->
+<div id="invoiceDropZone" class="drop-zone">
+    📥 برای بارگذاری فاکتور ذخیره شده، فایل (.itinv) را اینجا رها کنید
+</div>
             <div class="invoice-section">
                 <h4 style="margin:0 0 10px 0; border-bottom:1px solid #444;">1. مشخصات خریدار</h4>
                 <div class="invoice-header-grid">
                     <div><label>نام خریدار*:</label><input type="text" id="invCustName"></div>
                     <div><label>تلفن همراه:</label><input type="text" id="invCustPhone"></div>
-                    <div><label>نوع شخص:</label><select id="invCustType"><option>حقیقی</option><option>حقوقی</option></select></div>
+                    <div><label>نوع شخص:</label>
+                        <select id="invCustType">
+                            <option>حقیقی</option>
+                            <option>حقوقی</option>
+                        </select>
+                    </div>
                     <div><label>نشانی:</label><input type="text" id="invCustAddress"></div>
                 </div>
                 <label>توضیحات خریدار (پایین فاکتور):</label><input type="text" id="invCustDesc">
@@ -168,7 +182,17 @@
                 <h4 style="margin:0 0 10px 0; border-bottom:1px solid #444;">2. اقلام فاکتور</h4>
                 <div style="overflow-x:auto;">
                     <table class="invoice-items-table">
-                        <thead><tr><th width="30%">شرح کالا</th><th width="10%">تعداد</th><th width="15%">مبلغ واحد</th><th width="10%">تخفیف</th><th width="10%">مالیات</th><th width="15%">مبلغ کل</th><th width="5%">-</th></tr></thead>
+                        <thead>
+                            <tr>
+                                <th width="30%">شرح کالا</th>
+                                <th width="10%">تعداد</th>
+                                <th width="15%">مبلغ واحد</th>
+                                <th width="10%">تخفیف</th>
+                                <th width="10%">مالیات</th>
+                                <th width="15%">مبلغ کل</th>
+                                <th width="5%">-</th>
+                            </tr>
+                        </thead>
                         <tbody id="invoiceRows"></tbody>
                     </table>
                 </div>
@@ -179,6 +203,7 @@
                 <div style="display:flex; gap:10px;">
                     <button class="btn big-btn" style="background:#333; font-size:16px; width:auto; padding:0 30px;" onclick="previewInvoice()">👁️ پیش‌نمایش</button>
                     <button class="btn btn-primary big-btn" style="font-size:16px; width:auto; padding:0 30px;" onclick="downloadPDF()">📥 دانلود PDF</button>
+                    <button class="btn big-btn" style="background:#0056b3; border-color:#004494; font-size:16px; width:auto; padding:0 30px;" onclick="saveEditableInvoice()">💾 فایل ویرایشی</button>
                 </div>
                 <div style="background:#252525; padding:20px; border-radius:10px; width:250px; border:1px solid #444;">
                     <div style="display:flex; justify-content:space-between;"><span>جمع جزء:</span><span id="invSubTotal">0</span></div>
@@ -195,27 +220,73 @@
     <div id="reportsPanel" class="panel">
         <h2>📑 گزارشات پیشرفته</h2>
         <div class="report-controls">
-            <div><label>نوع گزارش:</label><select id="reportType" onchange="loadReports()"><option value="sales">فروش‌ها</option><option value="buys">خریدها</option><option value="finance">بدهی/طلب</option></select></div>
+            <div><label>نوع گزارش:</label>
+                <select id="reportType" onchange="loadReports()">
+                    <option value="sales">فروش‌ها</option>
+                    <option value="buys">خریدها</option>
+                    <option value="finance">بدهی/طلب</option>
+                </select>
+            </div>
             <div style="flex-grow:1;"><label>جستجو:</label><input type="text" id="searchReport" onkeyup="loadReports()" placeholder="🔍 جستجو..."></div>
             <div><label>از تاریخ:</label><input type="text" id="reportDateFrom" class="pdate-input"><input type="hidden" id="reportDateFromUnix"></div>
             <div><label>تا تاریخ:</label><input type="text" id="reportDateTo" class="pdate-input"><input type="hidden" id="reportDateToUnix"></div>
-            <div style="padding-bottom:15px;"><button class="btn btn-primary" onclick="exportCurrentReport()">📥 خروجی اکسل</button><button class="btn" onclick="resetFilters()">پاک کردن</button></div>
+            <div style="padding-bottom:15px;">
+                <button class="btn btn-primary" onclick="exportCurrentReport()">📥 خروجی اکسل</button>
+                <button class="btn" onclick="resetFilters()">پاک کردن</button>
+            </div>
         </div>
         <div class="report-table-container">
-            <table class="report-table"><thead id="reportHead"></thead><tbody id="reportBody"></tbody></table>
+            <table class="report-table">
+                <thead id="reportHead"></thead>
+                <tbody id="reportBody"></tbody>
+            </table>
         </div>
     </div>
 
     <!-- 7. پنل تنظیمات -->
     <div id="settingsPanel" class="panel">
         <h2>⚙️ تنظیمات</h2>
-        <div class="settings-section"><h3>دسته‌بندی‌ها (تگ)</h3><div style="display:flex; gap:10px;"><input id="newTagInput"><button class="btn btn-primary" onclick="addNewTag()">افزودن</button></div><div id="tagsList" style="margin-top:10px;"></div></div>
-        <div class="settings-section"><h3>ظاهر</h3><input type="color" id="colorPickerMain" onchange="updateTheme()"> <input type="color" id="colorPickerAccent" onchange="updateTheme()"> <button class="btn" onclick="selectBackground()">تغییر پس‌زمینه</button> <button class="btn" onclick="clearBackground()">حذف پس‌زمینه</button></div>
-        <div class="settings-section"><h3>بکاپ خودکار</h3><select id="backupInterval"><option value="none">غیرفعال</option><option value="daily">روزانه</option></select> <input id="backupPathDisplay" readonly> <button class="btn" onclick="selectBackupFolder()">انتخاب مسیر</button> <button class="btn btn-primary" onclick="saveBackupSettings()">ذخیره تنظیمات</button></div>
+        <div class="settings-section">
+            <h3>دسته‌بندی‌ها (تگ)</h3>
+            <div style="display:flex; gap:10px;">
+                <input id="newTagInput">
+                <button class="btn btn-primary" onclick="addNewTag()">افزودن</button>
+            </div>
+            <div id="tagsList" style="margin-top:10px;"></div>
+        </div>
+        <div class="settings-section">
+            <h3>ظاهر</h3>
+            <input type="color" id="colorPickerMain" onchange="updateTheme()"> 
+            <input type="color" id="colorPickerAccent" onchange="updateTheme()"> 
+            <button class="btn" onclick="selectBackground()">تغییر پس‌زمینه</button> 
+            <button class="btn" onclick="clearBackground()">حذف پس‌زمینه</button>
+        </div>
+        <div class="settings-section">
+            <h3>مدیریت واحد کالا (مثلا: عدد، گرم، متر)</h3>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <input type="text" id="newUnitLabel" placeholder="نام واحد...">
+                <select id="newUnitType" style="width:200px; margin:0;">
+                    <option value="int">عدد صحیح (بدون اعشار)</option>
+                    <option value="float">اعشاری (تا 2 رقم)</option>
+                </select>
+                <button class="btn btn-primary" onclick="addNewUnit()">افزودن</button>
+            </div>
+            <div id="unitsList" style="margin-top:10px;"></div>
+        </div>
+        <div class="settings-section">
+            <h3>بکاپ خودکار</h3>
+            <select id="backupInterval">
+                <option value="none">غیرفعال</option>
+                <option value="daily">روزانه</option>
+            </select> 
+            <input id="backupPathDisplay" readonly> 
+            <button class="btn" onclick="selectBackupFolder()">انتخاب مسیر</button> 
+            <button class="btn btn-primary" onclick="saveBackupSettings()">ذخیره تنظیمات</button>
+        </div>
     </div>
-
+     <div id="systemLogsPanel" class="panel"></div>
     <!-- === مدال‌ها === -->
-    
+
     <!-- مدال خرید/ویرایش -->
     <div id="buyModal" class="modal">
         <div class="modal-content">
@@ -223,27 +294,136 @@
             <label>نام کالا / مدل:</label><input type="text" id="desc">
             <div style="display:flex; gap:10px;">
                 <div style="flex:1"><label>دسته:</label><select id="tag"></select></div>
-                <div style="flex:1"><label>تعداد:</label><input type="number" id="count" value="1" min="0"></div>
+                <div style="flex:1"><label>واحد:</label><select id="productUnit"></select></div>
+                <div style="flex:1"><label>مقدار:</label><input type="number" id="count" step="any" min="0"></div>
             </div>
             <label>قیمت خرید (تومان):</label><input type="text" id="buyPrice" onkeyup="formatCurrency(this)">
             <label>فروشنده:</label><input type="text" id="sellerName">
             <label>توضیحات اضافه:</label><textarea id="extraDesc" rows="2"></textarea>
-            <div style="border:1px dashed #555; padding:5px;"><button class="btn" onclick="document.getElementById('fileInput').click()">آپلود عکس</button> <button class="btn" onclick="startCamera()">دوربین</button> <span id="imagePreview" style="font-size:12px;"></span><input type="file" id="fileInput" style="display:none;"></div>
-            <video id="webcam" style="width:100%; height:100px; display:none;" autoplay></video><canvas id="canvas" style="display:none;"></canvas>
-            <div style="margin-top:15px;"><button class="btn" onclick="closeModal('buyModal')">انصراف</button> <button class="btn btn-primary" onclick="saveProduct()">ثبت</button></div>
+         <div style="border:1px dashed #555; padding:10px; border-radius:5px;">
+    <div style="display:flex; gap:10px; margin-bottom:10px; align-items:center;">
+        <button class="btn" onclick="document.getElementById('fileInput').click()">📁 آپلود عکس</button> 
+        <button class="btn" onclick="startCamera()">📷 دوربین</button> 
+        <button class="btn" id="btnRemoveImage" style="color:red; display:none;" onclick="removeProductImage()">🗑️ حذف عکس</button>
+        <input type="file" id="fileInput" style="display:none;">
+    </div>
+    
+    <!-- محل نمایش عکس فعلی -->
+    <div id="imagePreviewContainer" style="display:none; align-items:center; gap:10px;">
+        <img id="currentImagePreview" src="" style="width:60px; height:60px; object-fit:cover; border-radius:5px; border:1px solid #444;">
+        <span id="imagePreviewText" style="font-size:12px; color:#aaa;">عکس فعلی</span>
+    </div>
+</div>
+            <video id="webcam" style="width:100%; height:100px; display:none;" autoplay></video>
+            <canvas id="canvas" style="display:none;"></canvas>
+            <div style="margin-top:15px;">
+                <button class="btn" onclick="closeModal('buyModal')">انصراف</button> 
+                <button class="btn btn-primary" onclick="saveProduct()">ثبت</button>
+            </div>
         </div>
     </div>
 
-    <!-- مدال مالی -->
-    <div id="financeModal" class="modal">
-        <div class="modal-content">
-            <h3 id="financeTitle">ثبت</h3><input type="hidden" id="financeType"><input type="hidden" id="financeEditId">
-            <label>طرف حساب:</label><input id="financePerson">
-            <label>مبلغ:</label><input id="financeAmount" onkeyup="formatCurrency(this)">
-            <label>بابت:</label><input id="financeReason">
-            <div style="margin-top:15px;"><button class="btn" onclick="closeModal('financeModal')">انصراف</button> <button class="btn btn-primary" onclick="saveFinance()">ثبت</button></div>
+    <!-- مدال ساخت کالا ترکیبی (پکیج / کست) -->
+<div id="kitModal" class="modal">
+    <div class="modal-content" style="width: 500px;">
+        <h3 style="margin-top:0; border-bottom:1px solid #444; padding-bottom:10px; color:#00a8ff;">⚙️ ساخت پکیج ترکیبی (کست)</h3>
+        
+        <label>نام پکیج (مثلاً سیستم اقتصادی شماره ۱):</label>
+        <input type="text" id="kitName" placeholder="نام پکیج...">
+        
+        <div style="background:#252525; padding:15px; border-radius:8px; border:1px dashed #555; margin-bottom:15px;">
+            <div style="font-size:12px; color:#aaa; margin-bottom:10px;">👇 افزودن قطعات به این پکیج:</div>
+            <div style="display:flex; gap:10px;">
+                <div style="flex:2;">
+                    <select id="kitProductSelect"></select>
+                </div>
+                <div style="flex:1;">
+                    <input type="number" id="kitProductCount" step="any" placeholder="تعداد/مقدار" value="1">
+                </div>
+                <button class="btn btn-primary" onclick="addKitItem()">+ افزودن</button>
+            </div>
+            
+            <!-- لیست قطعات انتخاب شده -->
+            <div id="kitItemsList" style="margin-top:15px; background:#1e1e1e; padding:10px; border-radius:5px; max-height:150px; overflow-y:auto; font-size:12px;">
+                <!-- قطعات اینجا لود میشوند -->
+            </div>
+            <div style="text-align:left; color:#e6b800; font-size:12px; margin-top:10px;">
+                مجموع قیمت خرید قطعات: <span id="kitTotalBuyPrice">0</span> تومان
+            </div>
+        </div>
+
+        <label>آپلود عکس پکیج:</label>
+        <div style="border:1px dashed #555; padding:10px; border-radius:5px; display:flex; gap:10px; align-items:center;">
+            <button class="btn" onclick="document.getElementById('kitFileInput').click()">📁 انتخاب عکس</button>
+            <input type="file" id="kitFileInput" style="display:none;" accept="image/*" onchange="previewKitImage(this)">
+            <img id="kitImagePreview" src="" style="width:50px; height:50px; object-fit:cover; border-radius:5px; border:1px solid #444; display:none;">
+        </div>
+
+        <div style="margin-top:20px; display:flex; justify-content:space-between;">
+            <button class="btn" onclick="closeModal('kitModal')">انصراف</button> 
+            <button class="btn btn-primary" onclick="saveKit()">💾 ثبت پکیج</button>
         </div>
     </div>
+</div>
+
+    <!-- مدال مالی -->
+  <!-- مدال مالی (ثبت / ویرایش / تسویه) -->
+<!-- مدال مالی (ثبت / ویرایش / تسویه) -->
+<div id="financeModal" class="modal">
+    <div class="modal-content" style="width: 450px;">
+        <h3 id="financeTitle" style="border-bottom:1px solid #444; padding-bottom:10px; margin-top:0;">ثبت</h3>
+        
+        <input type="hidden" id="financeType">
+        <input type="hidden" id="financeEditId">
+        
+        <div style="display:flex; gap:10px;">
+            <div style="flex:2;">
+                <label>طرف حساب:</label>
+                <input id="financePerson" placeholder="نام شخص یا شرکت...">
+            </div>
+            <div style="flex:1;">
+                <label>مانده (تومان):</label>
+                <input id="financeAmount" onkeyup="formatCurrency(this)" style="font-weight:bold;">
+            </div>
+        </div>
+        
+        <label>بابت (علت اصلی):</label>
+        <input id="financeReason" placeholder="دلیل اصلی این طلب/بدهی...">
+
+        <!-- بخش تاریخچه تراکنش‌ها (فقط در حالت ویرایش دیده می‌شود) -->
+        <div id="financeHistoryBox" style="display:none; margin-top:15px;">
+            <div style="font-size:13px; font-weight:bold; color:#aaa; margin-bottom:5px;">📋 ریز تراکنش‌های این حساب:</div>
+            <div id="financeHistoryList" style="background:#252525; padding:10px; border-radius:5px; border:1px solid #444; max-height:120px; overflow-y:auto; font-size:11px; margin-bottom:15px;">
+                <!-- تاریخچه‌ها اینجا لود می‌شوند -->
+            </div>
+
+            <!-- بخش ثبت تراکنش جدید -->
+            <div style="padding:15px; background:#1e2a38; border-radius:8px; border:1px dashed #4b6584;">
+                <div style="font-size:13px; font-weight:bold; color:#74b9ff; margin-bottom:10px;">💸 ثبت پرداختی / دریافتی جدید</div>
+                <div style="display:flex; gap:10px;">
+                    <div style="flex:1;">
+                        <label style="font-size:11px; color:#aaa;">مبلغ تراکنش:</label>
+                        <input id="settleAmount" onkeyup="formatCurrency(this)" placeholder="مبلغ...">
+                    </div>
+                    <div style="flex:2;">
+                        <label style="font-size:11px; color:#aaa;">توضیحات (اختیاری):</label>
+                        <input id="settleReason" placeholder="مثلا: واریز به ملت...">
+                    </div>
+                </div>
+                
+                <div style="display:flex; gap:5px; margin-top:5px;">
+                    <button class="btn" style="flex:1; background:#006622; color:#fff;" onclick="applySettlement('receive')">⬇️ دریافت از شخص</button>
+                    <button class="btn" style="flex:1; background:#880000; color:#fff;" onclick="applySettlement('pay')">⬆️ پرداخت به شخص</button>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top:20px; display:flex; justify-content:space-between;">
+            <button class="btn" onclick="closeModal('financeModal')">انصراف / بستن</button>
+            <button class="btn btn-primary" onclick="saveFinance()">💾 ذخیره نهایی تغییرات</button>
+        </div>
+    </div>
+</div>
 
     <!-- مدال تایید -->
     <div id="confirmModal" class="modal" style="z-index: 10000;">
@@ -257,14 +437,13 @@
         </div>
     </div>
 
-
-    <!-- مدال جزئیات فروش (جدید) -->
+    <!-- مدال جزئیات فروش -->
     <div id="saleDetailsModal" class="modal">
         <div class="modal-content" style="width: 600px; max-width: 95%;">
             <h3 style="margin-top:0; border-bottom:1px solid #444; padding-bottom:10px;">جزئیات فاکتور فروش</h3>
-            
+
             <input type="hidden" id="editSaleId">
-            
+
             <div style="display:flex; gap:10px; margin-bottom:15px;">
                 <div style="flex:1;">
                     <label style="font-size:12px; color:#aaa;">نام خریدار:</label>
@@ -285,17 +464,20 @@
                             <th>خرید (فی)</th>
                             <th>فروش (فی)</th>
                             <th>سود کل</th>
+                            <th>عملیات</th>
                         </tr>
                     </thead>
                     <tbody id="saleDetailsBody">
-                        <!-- لیست کالاها اینجا پر می‌شود -->
+                        <!-- پر می‌شود -->
                     </tbody>
                 </table>
             </div>
 
             <div style="margin-top:15px; display:flex; justify-content:space-between; align-items:center;">
-                <div style="font-size:14px;">
-                    سود کل این فاکتور: <span id="detailTotalProfit" style="color:#00ff00; font-weight:bold;"></span> تومان
+                <!-- 🐛 باگِ تگ DIV در اینجا برطرف شد -->
+                <div style="font-size:14px; display:flex; gap:20px;">
+                    <div>مبلغ کل فاکتور: <span id="detailTotalAmount" style="font-weight:bold; color:#fff;">0</span> تومان</div>
+                    <div>سود کل: <span id="detailTotalProfit" style="color:#00ff00; font-weight:bold;"></span> تومان</div>
                 </div>
                 <div>
                     <button class="btn" onclick="closeModal('saleDetailsModal')">بستن</button>
@@ -305,32 +487,49 @@
         </div>
     </div>
 
-
     <!-- مدال پیام -->
     <div id="msgModal" class="modal" style="z-index: 10001;">
-        <div class="modal-content msg-modal-content"><div class="msg-title" id="msgTitle"></div><div id="msgBody" style="margin:20px 0;"></div><button class="btn btn-primary" onclick="closeModal('msgModal')">باشه</button></div>
+        <div class="modal-content msg-modal-content">
+            <div class="msg-title" id="msgTitle"></div>
+            <div id="msgBody" style="margin:20px 0;"></div>
+            <button class="btn btn-primary" onclick="closeModal('msgModal')">باشه</button>
+        </div>
     </div>
 
     <!-- مدال پیش‌نمایش -->
     <div id="previewModal" class="modal">
         <div class="modal-content" style="width:215mm; background:#555; max-height:95vh;">
-            <div style="display:flex; justify-content:space-between; color:white; margin-bottom:5px; align-items:center;"><h3>پیش‌نمایش چاپ</h3><!-- در فایل index.html -->
-<button class="btn" style="background:red;" onclick="closeModal('previewModal'); document.getElementById('previewArea').innerHTML='';">بستن ❌</button></div>
-            <div id="previewArea" style="background:white; color:black; padding:15px; border-radius:5px; height:75vh; overflow-y:auto; box-shadow: inset 0 0 10px #ccc;"></div>
-            <div style="margin-top:10px;"><button class="btn btn-primary" onclick="downloadPDF(); closeModal('previewModal');">دانلود PDF</button></div>
+            <div style="display:flex; justify-content:space-between; color:white; margin-bottom:5px; align-items:center;">
+                <h3>پیش‌نمایش چاپ</h3>
+                <button class="btn" style="background:red;" onclick="closeModal('previewModal'); document.getElementById('previewArea').innerHTML='';">بستن ❌</button>
+            </div>
+            <div id="previewArea" style="background:white; color:black; padding:15px; border-radius:5px; height:75vh; overflow-y:auto; box-shadow: inset 0 0 10px #ccc;">
+            </div>
+            <div style="margin-top:10px;">
+                <button class="btn btn-primary" onclick="downloadPDF(); closeModal('previewModal');">دانلود PDF</button>
+            </div>
         </div>
     </div>
 
-    <!-- === قالب PDF (کامل و شامل pdfTax) === -->
+    <!-- === قالب PDF (کامل) === -->
     <div id="invoiceTemplate">
         <div class="pdf-header">
-            <div class="pdf-store-info"><h1 id="pdfStoreName"></h1></div>
+            <div class="pdf-store-info">
+                <h1 id="pdfStoreName"></h1>
+            </div>
             <div class="pdf-logo"><img id="pdfLogoImg" src=""></div>
-            <div style="text-align:left; font-size:12px;"><p>تاریخ: <span id="pdfDate"></span></p><p>شماره فاکتور: <span id="pdfInvNum"></span></p></div>
+            <div style="text-align:left; font-size:12px;">
+                <p>تاریخ: <span id="pdfDate"></span></p>
+                <p>شماره فاکتور: <span id="pdfInvNum"></span></p>
+            </div>
         </div>
         <div class="pdf-desc-top" id="pdfStoreDesc"></div>
         <div style="font-size:11px; margin-bottom:10px; border-bottom:1px solid #ccc; padding-bottom:5px; display:flex; gap:15px; flex-wrap:wrap;">
-            <span id="pdfPhoneWrap">📞 <span id="pdfPhone"></span></span> <span id="pdfMobileWrap">📱 <span id="pdfMobile"></span></span> <span id="pdfWebWrap">🌐 <span id="pdfWeb"></span></span> <span id="pdfInstaWrap">📷 <span id="pdfInsta"></span></span> <span id="pdfAddressWrap">📍 <span id="pdfAddress"></span></span>
+            <span id="pdfPhoneWrap">📞 <span id="pdfPhone"></span></span> 
+            <span id="pdfMobileWrap">📱 <span id="pdfMobile"></span></span> 
+            <span id="pdfWebWrap">🌐 <span id="pdfWeb"></span></span> 
+            <span id="pdfInstaWrap">📷 <span id="pdfInsta"></span></span> 
+            <span id="pdfAddressWrap">📍 <span id="pdfAddress"></span></span>
         </div>
         <div class="pdf-customer-box">
             <div class="pdf-customer-item"><b>خریدار:</b> <span id="pdfCustName"></span></div>
@@ -338,19 +537,44 @@
             <div class="pdf-customer-item"><b>تلفن:</b> <span id="pdfCustPhone"></span></div>
             <div class="pdf-customer-item" style="width:100%;"><b>نشانی:</b> <span id="pdfCustAddress"></span></div>
         </div>
-        <table class="pdf-table"><thead><tr><th width="5%">#</th><th width="45%">شرح کالا / خدمات</th><th width="10%">تعداد</th><th width="20%">مبلغ واحد</th><th width="20%">مبلغ کل</th></tr></thead><tbody id="pdfRows"></tbody></table>
+        <table class="pdf-table">
+            <thead>
+                <tr>
+                    <th width="5%">#</th>
+                    <th width="45%">شرح کالا / خدمات</th>
+                    <th width="10%">تعداد</th>
+                    <th width="20%">مبلغ واحد</th>
+                    <th width="20%">مبلغ کل</th>
+                </tr>
+            </thead>
+            <tbody id="pdfRows"></tbody>
+        </table>
         <div class="pdf-footer">
             <div class="pdf-buyer-desc"><b>توضیحات خریدار:</b> <span id="pdfCustDesc"></span></div>
             <div class="pdf-totals">
                 <div class="pdf-total-row"><span>جمع کل:</span><span id="pdfSubTotal"></span></div>
                 <div class="pdf-total-row"><span>جمع تخفیف:</span><span id="pdfDiscount"></span></div>
                 <div class="pdf-total-row"><span>مالیات و عوارض:</span><span id="pdfTax"></span></div>
-                <div class="pdf-final-total pdf-total-row"><span>مبلغ قابل پرداخت:</span><span id="pdfFinal"></span></div>
+                <div class="pdf-final-total pdf-total-row"><span>مبلغ قابل پرداخت:</span><span id="pdfFinal"></span>
+                </div>
             </div>
         </div>
-        <div class="pdf-sign-area"><div class="pdf-sign-box">مهر و امضای فروشنده</div><div class="pdf-sign-box">مهر و امضای خریدار</div></div>
+        <div class="pdf-sign-area">
+            <div class="pdf-sign-box">مهر و امضای فروشنده</div>
+            <div class="pdf-sign-box">مهر و امضای خریدار</div>
+        </div>
     </div>
 
-    <script src="renderer.js"></script>
+    <script src="modules/core.js"></script>
+    <script src="modules/inventory.js"></script>
+    <script src="modules/sales.js"></script>
+    <script src="modules/finance_reports.js"></script>
+    <script src="modules/settings_backup.js"></script>
+    <script src="modules/invoice_pdf.js"></script>
+    
+    <!-- فایل‌های ساخته شده در مراحل قبلی (باید در کنار index.html باشند) -->
+    <script src="invoiceManager.js"></script>
+    <script src="systemLogs.js"></script>
+     <script src="persian-datepicker.min.js"></script>
 </body>
 </html>
