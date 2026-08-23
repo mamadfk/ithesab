@@ -124,7 +124,16 @@ function renderInventory() {
     });
 }
 
-function deleteProduct(id) { showConfirm('آیا کالا حذف شود؟', () => { const p = db.products.find(x => x.id === id); if(p) { moveToTrash("products", p); addLog("DELETE", "products", p, null); } db.products = db.products.filter(x => x.id !== id); saveDB(); renderInventory(); }); }
+function deleteProduct(id) { 
+    showConfirm('آیا کالا حذف شود؟', () => { 
+        const p = db.products.find(x => x.id === id); 
+        if(p) { moveToTrash("products", p); addLog("DELETE", "products", p, null); } 
+        db.products = db.products.filter(x => x.id !== id); 
+        if (typeof syncKitsWithProducts === 'function') syncKitsWithProducts();
+        saveDB(); 
+        renderInventory(); 
+    }); 
+}
 function deleteKit(id) { showConfirm('آیا پکیج حذف شود؟', () => { const k = db.kits.find(x => x.id === id); if(k) { moveToTrash("kits", k); addLog("DELETE", "kits", k, null); } db.kits = db.kits.filter(x => x.id !== id); saveDB(); renderInventory(); }); }
 
 // --- سیستم پکیج‌ساز ---
@@ -208,10 +217,50 @@ function saveKit() {
         db.kits.push(newKit); 
         addLog("INSERT", "kits", null, newKit); 
     }
-    
+
     saveDB(); 
     closeModal('kitModal'); 
     showMsg("موفق", "پکیج با موفقیت ذخیره شد."); 
     renderInventory(); 
 }
-function getKitMaxCount(kit) { let max = Infinity; kit.items.forEach(ki => { const p = db.products.find(x => x.id === ki.productId); if (!p) { max = 0; return; } const possible = Math.floor(p.count / ki.count); if (possible < max) max = possible; }); return max === Infinity ? 0 : max; }
+
+function getKitStockStatus(kit) {
+    if (!kit.items || kit.items.length === 0) {
+        return { maxAvailable: 0, missingItems: ['پکیج فاقد هرگونه قطعه است'] };
+    }
+    let max = Infinity;
+    let missing = [];
+
+    kit.items.forEach(ki => {
+        const p = db.products.find(x => x.id === ki.productId);
+        if (!p || p.status !== 'in_stock' || p.count <= 0) {
+            max = 0;
+            const name = p ? `${p.tag} - ${p.desc}` : 'قطعه حذف شده از انبار';
+            missing.push(`${name} (موجودی: ${p ? p.count : 0} | نیاز: ${ki.count})`);
+        } else {
+            const possible = Math.floor(p.count / ki.count);
+            if (possible < max) max = possible;
+            if (p.count < ki.count) {
+                const deficit = parseFloat((ki.count - p.count).toFixed(2));
+                missing.push(`${p.tag} - ${p.desc} (کسری: ${deficit} ${p.unit || 'عدد'} | موجود: ${p.count})`);
+            }
+        }
+    });
+
+    if (max === Infinity) max = 0;
+    return { maxAvailable: max, missingItems: missing };
+}
+window.getKitStockStatus = getKitStockStatus;
+
+function getKitMaxCount(kit) { 
+    return getKitStockStatus(kit).maxAvailable;
+}
+window.getKitMaxCount = getKitMaxCount;
+
+window.syncAndRefreshKits = () => {
+    const updated = typeof syncKitsWithProducts === 'function' ? syncKitsWithProducts() : false;
+    if (updated) saveDB();
+    if (typeof loadSellItems === 'function') loadSellItems();
+    if (typeof renderInventory === 'function') renderInventory();
+    showMsg("بروزرسانی پکیج‌ها", "وضعیت قطعات پکیج‌ها با موجودی فعلی انبار همگام شد.");
+};

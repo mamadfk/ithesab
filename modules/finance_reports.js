@@ -1,4 +1,6 @@
 var currentFinanceHistory = [];
+var reportSortOrder = 'desc';
+window.reportSortOrder = reportSortOrder;
 
 $(document).ready(() => {
     $('#reportDateFrom').persianDatepicker({ format: 'YYYY/MM/DD', autoClose: true, initialValue: false, onSelect: function(unix) { $('#reportDateFromUnix').val(unix); loadReports(); } });
@@ -12,11 +14,13 @@ function calculateInstallment() {
     if(!amount || !pct || !mon) return; const profit = amount * (pct / 100) * mon, total = amount + profit;
     const res = document.getElementById('calcResult'); res.style.display = 'block'; res.innerHTML = `کل: ${total.toLocaleString()} ت<br>سود: ${profit.toLocaleString()} ت<br>ماهانه: ${Math.round(total / mon).toLocaleString()} ت`;
 }
+window.calculateInstallment = calculateInstallment;
 
 function updateFinanceWidget() {
     document.getElementById('totalCreditDisplay').innerText = db.finance.filter(x => x.type === 'credit').reduce((s,i) => s + i.amount, 0).toLocaleString();
     document.getElementById('totalDebtDisplay').innerText = db.finance.filter(x => x.type === 'debt').reduce((s,i) => s + i.amount, 0).toLocaleString();
 }
+window.updateFinanceWidget = updateFinanceWidget;
 
 function openFinanceModal(type, editObj = null) {
     const historyBox = document.getElementById('financeHistoryBox');
@@ -33,12 +37,16 @@ function openFinanceModal(type, editObj = null) {
     }
     document.getElementById('financeModal').style.display = 'flex';
 }
+window.openFinanceModal = openFinanceModal;
 
 function renderFinanceHistory() {
     const listDiv = document.getElementById('financeHistoryList'); listDiv.innerHTML = '';
     if (currentFinanceHistory.length === 0) { listDiv.innerHTML = '<div style="color:#666; text-align:center;">هنوز هیچ تراکنشی ثبت نشده است.</div>'; return; }
     currentFinanceHistory.forEach(item => {
-        const color = item.action === 'receive' ? '#00ff00' : '#ff4d4d', icon = item.action === 'receive' ? '⬇️ دریافت' : '⬆️ پرداخت';
+        let color = '#ff4d4d', icon = '⬆️ پرداخت';
+        if (item.action === 'receive') { color = '#00ff00'; icon = '⬇️ دریافت'; }
+        else if (item.action === 'initial') { color = '#00a8ff'; icon = '📌 ثبت اولیه'; }
+        
         listDiv.innerHTML += `<div style="display:flex; justify-content:space-between; border-bottom:1px solid #444; padding:4px 0;"><div><span style="color:${color}; font-weight:bold; margin-left:5px;">${icon}</span><span style="color:#ddd;">${item.amount.toLocaleString()} تومان</span><span style="color:#888; font-size:10px; margin-right:5px;">(${item.reason || 'بدون شرح'})</span></div><div style="color:#777; font-size:10px;">${new Date(item.date).toLocaleDateString('fa-IR')}</div></div>`;
     });
     listDiv.scrollTop = listDiv.scrollHeight;
@@ -68,19 +76,23 @@ function saveFinance() {
         }
     } else {
         if(amount <= 0) return showMsg("!","مبلغ بدهی/طلب نمی‌تواند صفر باشد.");
-        const newRecord = { id: uuidv4(), type, person, amount, reason, history: [], date: new Date().toISOString() }; db.finance.push(newRecord); addLog("INSERT", "finance", null, newRecord);
+        const initialTransaction = { date: new Date().toISOString(), action: 'initial', amount: amount, reason: reason ? `ثبت اولیه (${reason})` : 'مبلغ اولیه حساب' };
+        const newRecord = { id: uuidv4(), type, person, amount, initialAmount: amount, reason, history: [initialTransaction], date: new Date().toISOString() }; 
+        db.finance.push(newRecord); 
+        addLog("INSERT", "finance", null, newRecord);
     }
     saveDB(); closeModal('financeModal'); updateFinanceWidget(); loadReports();
 }
-window.editFinance = (id) => { const f = db.finance.find(x => x.id === id); if(f) openFinanceModal(f.type, f); };
+window.saveFinance = saveFinance;
 
-// متغیر برای نگهداری وضعیت مرتب‌سازی (پیش‌فرض: جدیدترین‌ها بالا)
-let reportSortOrder = 'desc'; 
+window.editFinance = (id) => { 
+    const f = db.finance.find(x => x.id === id); 
+    if(f) openFinanceModal(f.type, f); 
+};
 
-// تابع تغییر وضعیت مرتب‌سازی با کلیک روی هدر جدول
 window.toggleReportSort = () => {
-    reportSortOrder = reportSortOrder === 'desc' ? 'asc' : 'desc';
-    loadReports(); // رفرش کردن جدول با ترتیب جدید
+    window.reportSortOrder = window.reportSortOrder === 'desc' ? 'asc' : 'desc';
+    loadReports(); 
 };
 
 function loadReports() {
@@ -96,7 +108,6 @@ function loadReports() {
     const body = document.getElementById('reportBody'), head = document.getElementById('reportHead');
     body.innerHTML = ''; head.innerHTML = '';
 
-    // 1. تابع فیلتر جستجو و تاریخ
     const filter = (item, dateField, searchFields) => {
         const itemTime = new Date(item[dateField]).getTime();
         const dateMatch = itemTime >= tsFrom && itemTime < tsTo;
@@ -108,20 +119,18 @@ function loadReports() {
         return dateMatch && textMatch;
     };
 
-    // 2. تابع مرتب‌سازی بر اساس تاریخ
+    const sortOrder = window.reportSortOrder || 'desc';
     const sortArray = (arr) => {
         return arr.sort((a, b) => {
             const dateA = new Date(a.date).getTime();
             const dateB = new Date(b.date).getTime();
-            return reportSortOrder === 'desc' ? dateB - dateA : dateA - dateB;
+            return sortOrder === 'desc' ? dateB - dateA : dateA - dateB;
         });
     };
 
-    // استایل و آیکون هدر تاریخ
-    const sortIcon = reportSortOrder === 'desc' ? '🔽' : '🔼';
+    const sortIcon = sortOrder === 'desc' ? '🔽' : '🔼';
     const dateHeaderHtml = `<th style="cursor:pointer; color:#00a8ff; user-select:none; transition:0.2s;" onclick="toggleReportSort()" title="مرتب‌سازی بر اساس تاریخ">تاریخ ${sortIcon}</th>`;
 
-    // 3. رندر کردن جداول
     if (type === 'sales') {
         head.innerHTML = `<tr>${dateHeaderHtml}<th>خریدار</th><th>سود</th><th>تعداد اقلام</th><th>عملیات</th></tr>`;
         let filteredData = db.sales.filter(s => filter(s, 'date', ['buyer']));
@@ -149,6 +158,7 @@ function loadReports() {
         });
     }
 }
+window.loadReports = loadReports;
 
 function delRep(t, id) { 
     showConfirm('آیا حذف شود؟', () => { 
@@ -157,6 +167,7 @@ function delRep(t, id) {
         saveDB(); loadReports(); updateFinanceWidget(); 
     }); 
 }
+window.delRep = delRep;
 
 function exportCurrentReport() {
     const type = document.getElementById('reportType').value; let csv = "\uFEFF";
@@ -165,13 +176,18 @@ function exportCurrentReport() {
     else { csv+="Date,Type,Person,Amount,Reason\n"; db.finance.forEach(f=>csv+=`${toPersianDate(f.date)},${f.type},${f.person},${f.amount},${f.reason}\n`); }
     try { fs.writeFileSync(path.join(require('os').homedir(),'Desktop',`Rep_${type}_${Date.now()}.csv`), csv); showMsg("موفق","ذخیره شد"); } catch(e){ showMsg("خطا",e.message); }
 }
+window.exportCurrentReport = exportCurrentReport;
 
-// متغیر گلوبال برای نگهداری گراف (باید به window متصل شود تا در فایل‌های دیگر هم در دسترس باشد)
+window.resetFilters = () => { 
+    $('#reportDateFrom, #reportDateTo, #reportDateFromUnix, #reportDateToUnix, #searchReport').val(''); 
+    loadReports(); 
+};
+
 window.chartInstance = null;
 
 window.updateChart = function() {
     const canvasElement = document.getElementById('financeChart');
-    if (!canvasElement) return; // اگر هنوز صفحه لود نشده بود، خطا ندهد
+    if (!canvasElement) return; 
     
     const ctx = canvasElement.getContext('2d');
     
@@ -191,7 +207,6 @@ window.updateChart = function() {
     const credits = db.finance.filter(f => f.type === 'credit' && timeFilter(f.date));
     const debts = db.finance.filter(f => f.type === 'debt' && timeFilter(f.date));
 
-    // محاسبه مبالغ
     const totalRev = sales.reduce((acc, curr) => 
         acc + curr.items.reduce((sum, item) => sum + (item.sellPrice * (item.count || 1)), 0)
     , 0);
@@ -199,12 +214,10 @@ window.updateChart = function() {
     const totalCred = credits.reduce((acc, curr) => acc + curr.amount, 0);
     const totalDeb = debts.reduce((acc, curr) => acc + curr.amount, 0);
 
-    // پاک کردن چارت قبلی قبل از رسم چارت جدید
     if (window.chartInstance) {
         window.chartInstance.destroy();
     }
     
-    // رسم چارت جدید
     window.chartInstance = new Chart(ctx, { 
         type: 'bar', 
         data: { 

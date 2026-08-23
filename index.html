@@ -97,9 +97,12 @@
 
     <!-- 3. پنل فروش -->
     <div id="sellPanel" class="panel">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <h2>💰 فروش کالا</h2>
-            <input type="text" id="searchSell" onkeyup="loadSellItems()" placeholder="🔍 جستجو برای فروش..." style="width:200px; margin:0;">
+            <div style="display:flex; gap:8px; align-items:center;">
+                <input type="text" id="searchSell" onkeyup="loadSellItems()" placeholder="🔍 جستجو برای فروش..." style="width:200px; margin:0;">
+                <button class="btn" onclick="syncAndRefreshKits()" title="همگام‌سازی و بروزرسانی پکیج‌ها">🔄 بروزرسانی</button>
+            </div>
             <button class="btn btn-primary" onclick="goToPriceStep()">مرحله بعد (فاکتور) ➜</button>
         </div>
         <div id="sellGrid" class="grid"></div>
@@ -157,13 +160,20 @@
         </div>
 
         <!-- تب فاکتور جدید -->
+        <!-- تب فاکتور جدید -->
         <div id="newInvoice">
             <!-- دراپ باکس برای لود فاکتور -->
-<div id="invoiceDropZone" class="drop-zone">
-    📥 برای بارگذاری فاکتور ذخیره شده، فایل (.itinv) را اینجا رها کنید
-</div>
+            <div id="invoiceDropZone" class="drop-zone">
+                📥 برای بارگذاری فاکتور ذخیره شده، فایل (.itinv) را اینجا رها کنید
+            </div>
             <div class="invoice-section">
-                <h4 style="margin:0 0 10px 0; border-bottom:1px solid #444;">1. مشخصات خریدار</h4>
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #444; margin-bottom:12px; padding-bottom:6px; flex-wrap:wrap; gap:10px;">
+                    <h4 style="margin:0;">1. مشخصات خریدار و فاکتور</h4>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <label style="font-size:12px; color:#aaa; margin:0; white-space:nowrap;">شماره فاکتور:</label>
+                        <input type="text" id="invCustomNumber" placeholder="خالی = خودکار" style="width:130px; margin:0; padding:5px 8px; font-size:12px; text-align:center; direction:ltr;">
+                    </div>
+                </div>
                 <div class="invoice-header-grid">
                     <div><label>نام خریدار*:</label><input type="text" id="invCustName"></div>
                     <div><label>تلفن همراه:</label><input type="text" id="invCustPhone"></div>
@@ -177,7 +187,6 @@
                 </div>
                 <label>توضیحات خریدار (پایین فاکتور):</label><input type="text" id="invCustDesc">
             </div>
-
             <div class="invoice-section">
                 <h4 style="margin:0 0 10px 0; border-bottom:1px solid #444;">2. اقلام فاکتور</h4>
                 <div style="overflow-x:auto;">

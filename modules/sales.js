@@ -28,21 +28,35 @@ function loadSellItems() {
         </div>`;
     });
 
-    // رندر پکیج‌ها (Kits) برای فروش
-    if(db.kits) db.kits.filter(k => k.name.toLowerCase().includes(search)).forEach(k => {
-        const maxAvailable = getKitMaxCount(k);
-        if (maxAvailable > 0) {
-            // بررسی اینکه آیا این پکیج قبلاً انتخاب شده بوده یا نه
-            const isChecked = selectedForSale.some(sel => sel.id === k.id) ? 'checked' : '';
+  if(db.kits) db.kits.filter(k => k.name.toLowerCase().includes(search)).forEach(k => {
+        const status = getKitStockStatus(k);
+        const maxAvailable = status.maxAvailable;
+        const isChecked = selectedForSale.some(sel => sel.id === k.id) ? 'checked' : '';
 
+        if (maxAvailable > 0) {
             container.innerHTML += `
             <div class="card" style="border-color:#00a8ff;">
                 <div class="card-badge" style="background:#00a8ff; color:#fff;">قابل اسمبل: ${maxAvailable}</div>
                 <img src="${path.join(imagesPath, k.image)}" onerror="this.style.display='none'">
                 <h3 style="color:#00a8ff;">📦 ${k.name}</h3>
-                <p style="color: #e6b800; font-size: 13px;">خرید کل: ${k.totalBuyPrice.toLocaleString()}</p>
+                <p style="color: #e6b800; font-size: 13px;">خرید کل: ${k.totalBuyPrice.toLocaleString()} ت</p>
                 <div style="margin-top:10px; padding:10px; background:#004085; border-radius:5px; cursor:pointer;" onclick="this.querySelector('input').click()">
                     <input type="checkbox" onchange="toggleSelect('${k.id}', this.checked, 'kit')" onclick="event.stopPropagation()" ${isChecked}> انتخاب پکیج
+                </div>
+            </div>`;
+        } else {
+            const missingHtml = status.missingItems.map(m => `• ${m}`).join('<br>');
+            container.innerHTML += `
+            <div class="card" style="border-color:#d63031; opacity:0.9; background:#1c1414;">
+                <div class="card-badge" style="background:#d63031; color:#fff; border-color:#ff7675;">🚫 کسری قطعه</div>
+                <img src="${path.join(imagesPath, k.image)}" onerror="this.style.display='none'" style="filter:grayscale(60%);">
+                <h3 style="color:#ff7675;">📦 ${k.name}</h3>
+                <div style="background:#2b1b1b; padding:8px; border-radius:6px; border:1px dashed #e17055; margin-top:5px; font-size:11px; color:#fab1a0; line-height:1.6; text-align:right;">
+                    <b style="color:#ff7675;">❌ قطعات ناموجود / کسری:</b><br>
+                    ${missingHtml}
+                </div>
+                <div style="margin-top:auto; padding:8px; background:#333; color:#888; border-radius:5px; text-align:center; font-size:12px; margin-top:10px;">
+                    غیرقابل فروش (موجودی ناکافی)
                 </div>
             </div>`;
         }

@@ -22,45 +22,83 @@ var db = { products: [], kits: [], sales: [], finance: [], settings: { tags: ["C
 var dbTrash = { products: [], kits: [], sales: [], finance: [] };
 var dbLog = []; 
 
+window.db = db;
+window.dbTrash = dbTrash;
+window.dbLog = dbLog;
+window.imagesPath = imagesPath;
+window.userDataPath = userDataPath;
+
 // توابع کمکی و عمومی
 window.formatCurrency = (inp) => { let v=inp.value.replace(/,/g,'').replace(/\D/g,''); inp.value=v?parseInt(v).toLocaleString():''; };
-function parseCurrency(v) { if(!v)return 0; return parseInt(v.replace(/,/g,'').replace(/\D/g,''))||0; }
-function toPersianDate(iso) { return iso ? new Date(iso).toLocaleDateString('fa-IR') : '-'; }
+window.parseCurrency = function(v) { if(!v) return 0; return parseInt(v.toString().replace(/,/g,'').replace(/\D/g,'')) || 0; };
+window.toPersianDate = function(iso) { return iso ? new Date(iso).toLocaleDateString('fa-IR') : '-'; };
 
-function deleteImage(fileName) {
+window.deleteImage = function(fileName) {
     if(fileName && fileName !== 'default.png' && fileName !== '') {
         const p = path.join(imagesPath, fileName);
         if(fs.existsSync(p)) fs.unlinkSync(p);
     }
-}
+};
 
-function showConfirm(msg, callback) {
+window.showConfirm = function(msg, callback) {
     document.getElementById('confirmBody').innerText = msg;
     document.getElementById('confirmModal').style.display = 'flex';
     document.getElementById('confirmBtnYes').onclick = () => { closeConfirm(); callback(); };
-}
-function closeConfirm() { document.getElementById('confirmModal').style.display = 'none'; }
-function showMsg(t, b) { document.getElementById('msgTitle').innerText = t; document.getElementById('msgBody').innerText = b; document.getElementById('msgModal').style.display = 'flex'; }
-function closeModal(id) { 
+};
+window.closeConfirm = function() { document.getElementById('confirmModal').style.display = 'none'; };
+window.showMsg = function(t, b) { document.getElementById('msgTitle').innerText = t; document.getElementById('msgBody').innerText = b; document.getElementById('msgModal').style.display = 'flex'; };
+window.closeModal = function(id) { 
     document.getElementById(id).style.display = 'none'; 
-    if(id === 'buyModal') { stopCamera(); document.getElementById('fileInput').value = ''; }
-}
+    if(id === 'buyModal' && typeof stopCamera === 'function') { stopCamera(); document.getElementById('fileInput').value = ''; }
+};
 
 // مدیریت دیتابیس
-function loadDB() {
-    if (fs.existsSync(dbPath)) { try { const t = JSON.parse(fs.readFileSync(dbPath)); db = { ...db, ...t }; } catch (e) {} } else saveDB();
-    if (fs.existsSync(logPath)) { try { dbLog = JSON.parse(fs.readFileSync(logPath)); } catch (e) {} }
-    if (fs.existsSync(trashPath)) { try { dbTrash = JSON.parse(fs.readFileSync(trashPath)); } catch (e) {} }
-    
+window.syncKitsWithProducts = function() {
+    if (!db.kits || !Array.isArray(db.kits)) return false;
+    let changed = false;
+    db.kits.forEach(k => {
+        if (!k.items) return;
+        const validItems = k.items.filter(item => db.products.some(p => p.id === item.productId));
+        if (validItems.length !== k.items.length) {
+            changed = true;
+            k.items = validItems;
+            k.totalBuyPrice = k.items.reduce((sum, item) => {
+                const p = db.products.find(x => x.id === item.productId);
+                return sum + (item.count * (p ? p.buyPrice : 0));
+            }, 0);
+        }
+    });
+    return changed;
+};
+
+window.saveDB = function() { fs.writeFileSync(dbPath, JSON.stringify(db, null, 2)); };
+
+window.loadDB = function() {
+    if (fs.existsSync(dbPath)) { try { const t = JSON.parse(fs.readFileSync(dbPath)); db = { ...db, ...t }; window.db = db; } catch (e) {} } else window.saveDB();
+    if (fs.existsSync(logPath)) { try { dbLog = JSON.parse(fs.readFileSync(logPath)); window.dbLog = dbLog; } catch (e) {} }
+    if (fs.existsSync(trashPath)) { try { dbTrash = JSON.parse(fs.readFileSync(trashPath)); window.dbTrash = dbTrash; } catch (e) {} }
+
     if(!db.settings.storeInfo) db.settings.storeInfo = {};
     if(!db.settings.tags) db.settings.tags = ["CPU", "GPU"];
     if(!db.settings.units) db.settings.units = [{label: "عدد", type: "int"}];
     if(!db.kits) db.kits = []; 
-    
-    applyTheme(); checkAutoBackup(); updateFinanceWidget();
-}
-function saveDB() { fs.writeFileSync(dbPath, JSON.stringify(db, null, 2)); }
+    window.syncKitsWithProducts();
 
+    if (typeof applyTheme === 'function') applyTheme(); 
+    if (typeof checkAutoBackup === 'function') checkAutoBackup(); 
+    if (typeof updateFinanceWidget === 'function') updateFinanceWidget();
+};
+
+window.addLog = function(action, collection, oldData, newData) {
+    dbLog.push({ date: new Date().toISOString(), action: action, collection: collection, oldData: oldData ? JSON.parse(JSON.stringify(oldData)) : null, newData: newData ? JSON.parse(JSON.stringify(newData)) : null });
+    fs.writeFileSync(logPath, JSON.stringify(dbLog, null, 2));
+};
+
+window.moveToTrash = function(collection, item) {
+    if(!dbTrash[collection]) dbTrash[collection] = [];
+    dbTrash[collection].push({ ...item, deletedAt: new Date().toISOString() });
+    fs.writeFileSync(trashPath, JSON.stringify(dbTrash, null, 2));
+};
 function addLog(action, collection, oldData, newData) {
     dbLog.push({ date: new Date().toISOString(), action: action, collection: collection, oldData: oldData ? JSON.parse(JSON.stringify(oldData)) : null, newData: newData ? JSON.parse(JSON.stringify(newData)) : null });
     fs.writeFileSync(logPath, JSON.stringify(dbLog, null, 2));
@@ -75,15 +113,23 @@ function moveToTrash(collection, item) {
 function showPanel(id) {
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     document.getElementById(id).classList.add('active');
+
+    // مخفی‌سازی المان‌های شناور فاکتور و تقویم در هنگام تعویض پنل
+    if (typeof autocompleteBox !== 'undefined' && autocompleteBox) {
+        autocompleteBox.style.display = 'none';
+    }
+    if (window.jQuery) {
+        $('.datepicker-plot-area').hide();
+    }
+
     if (id==='buyPanel') renderInventory();
     if (id==='sellPanel') loadSellItems();
     if (id==='home') { updateChart(); updateFinanceWidget(); }
     if (id==='reportsPanel') loadReports();
     if (id==='settingsPanel') loadSettingsUI();
     
-    // 🐛 باگ برطرف شد: فقط اگر هیچ ردیفی وجود نداشت یک ردیف خالی می‌سازد، اما فاکتور را ریست نمی‌کند
     if (id==='invoicePanel') { 
-        if(!document.getElementById('invoiceRows').innerHTML) {
+        if(!document.getElementById('invoiceRows').innerHTML.trim()) {
             addInvoiceRow(); 
         }
     }

@@ -151,17 +151,21 @@ table.report-table tr:hover { background: #333; }
 .msg-title { font-size: 18px; font-weight: bold; margin-bottom: 10px; color: var(--accent-color); }
 
 /* --- قالب PDF (مخصوص پرینت/خروجی) --- */
-/* این بخش سفید و رسمی طراحی شده */
 #invoiceTemplate {
-    display: none; /* در حالت عادی مخفی */
-    width: 210mm; min-height: 297mm;
-    background: white; color: black;
+    display: none;
+    position: absolute;
+    left: -9999px;
+    top: -9999px;
+    width: 210mm; 
+    min-height: 297mm;
+    background: white; 
+    color: black;
     font-family: 'Segoe UI', Tahoma, sans-serif;
     padding: 20px 30px;
-    box-sizing: border-box; direction: rtl;
-    border: 1px solid #ccc; /* فقط برای پیش‌نمایش */
+    box-sizing: border-box; 
+    direction: rtl;
+    border: 1px solid #ccc;
 }
-
 .pdf-header {
     display: flex; justify-content: space-between; align-items: center;
     border-bottom: 3px solid #8b0000; padding-bottom: 10px; margin-bottom: 5px;

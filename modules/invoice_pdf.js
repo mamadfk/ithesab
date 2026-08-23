@@ -3,6 +3,7 @@ function showInvoiceTab(id) {
     if (id === 'invoiceSettings') loadStoreSettings();
     else if (id === 'newInvoice') {
         document.getElementById('invCustName').value = ''; document.getElementById('invCustPhone').value = ''; document.getElementById('invCustType').value = 'حقیقی'; document.getElementById('invCustAddress').value = ''; document.getElementById('invCustDesc').value = '';
+        if (document.getElementById('invCustomNumber')) document.getElementById('invCustomNumber').value = '';
         document.getElementById('invoiceRows').innerHTML = ''; document.getElementById('invSubTotal').innerText = '0'; document.getElementById('invDiscountTotal').innerText = '0'; document.getElementById('invTaxTotal').innerText = '0'; document.getElementById('invFinalTotal').innerText = '0';
         addInvoiceRow();
     }
@@ -24,10 +25,16 @@ function saveStoreInfo() {
     ['storeName','storeOwner','storePhone','storeMobile','storeWeb','storeInsta','storeAddress'].forEach(k => { s[k.replace('store','').toLowerCase()] = document.getElementById(k).value; });
     if(!s.name) return showMsg("!","نام فروشگاه؟"); db.settings.storeInfo = s; saveDB(); showMsg("موفق","ذخیره شد");
 }
+var autocompleteBox = document.createElement('div'); 
+autocompleteBox.setAttribute('class', 'autocomplete-box'); 
+document.body.appendChild(autocompleteBox);
+window.autocompleteBox = autocompleteBox;
 
-let autocompleteBox = document.createElement('div'); autocompleteBox.setAttribute('class', 'autocomplete-box'); document.body.appendChild(autocompleteBox);
-let currentFocus = -1; let activeInput = null;
-document.addEventListener('click', function (e) { if (e.target !== activeInput) autocompleteBox.style.display = 'none'; });
+let currentFocus = -1; 
+let activeInput = null;
+document.addEventListener('click', function (e) { 
+    if (e.target !== activeInput && autocompleteBox) autocompleteBox.style.display = 'none'; 
+});
 
 function addInvoiceRow() {
     const tr = document.createElement('tr');
@@ -87,9 +94,14 @@ function fillInvoiceData() {
     const logoEl = document.getElementById('pdfLogoImg'); if (s.logo) { logoEl.src = path.join(imagesPath, s.logo); logoEl.style.display = 'block'; } else { logoEl.style.display = 'none'; }
     const setInfo = (idWrap, idVal, val) => { const el = document.getElementById(idVal), wrap = document.getElementById(idWrap); if(val) { el.innerText = val; wrap.style.display = 'inline-block'; } else { wrap.style.display = 'none'; } };
     setInfo('pdfPhoneWrap', 'pdfPhone', s.phone); setInfo('pdfMobileWrap', 'pdfMobile', s.mobile); setInfo('pdfWebWrap', 'pdfWeb', s.web); setInfo('pdfInstaWrap', 'pdfInsta', s.insta); setInfo('pdfAddressWrap', 'pdfAddress', s.address);
-
-    document.getElementById('pdfDate').innerText = new Date().toLocaleDateString('fa-IR'); document.getElementById('pdfInvNum').innerText = Math.floor(1000 + Math.random() * 9000); document.getElementById('pdfCustName').innerText = custName; document.getElementById('pdfCustPhone').innerText = document.getElementById('invCustPhone').value; document.getElementById('pdfCustType').innerText = document.getElementById('invCustType').value; document.getElementById('pdfCustAddress').innerText = document.getElementById('invCustAddress').value; document.getElementById('pdfCustDesc').innerText = document.getElementById('invCustDesc').value;
-
+    const customInvNum = (document.getElementById('invCustomNumber')?.value || '').trim();
+    document.getElementById('pdfDate').innerText = new Date().toLocaleDateString('fa-IR'); 
+    document.getElementById('pdfInvNum').innerText = customInvNum || Math.floor(1000 + Math.random() * 9000); 
+    document.getElementById('pdfCustName').innerText = custName; 
+    document.getElementById('pdfCustPhone').innerText = document.getElementById('invCustPhone').value; 
+    document.getElementById('pdfCustType').innerText = document.getElementById('invCustType').value; 
+    document.getElementById('pdfCustAddress').innerText = document.getElementById('invCustAddress').value; 
+    document.getElementById('pdfCustDesc').innerText = document.getElementById('invCustDesc').value;
     const pdfBody = document.getElementById('pdfRows'); pdfBody.innerHTML = '';
     rows.forEach((row, index) => { const inputs = row.querySelectorAll('input'); const name = inputs[0].value, qty = inputs[1].value, price = inputs[2].value, total = inputs[5].value; if (name) pdfBody.innerHTML += `<tr><td>${index + 1}</td><td>${name}</td><td>${qty}</td><td>${price}</td><td>${total}</td></tr>`; });
 

@@ -7,12 +7,14 @@ const { ipcRenderer: ipcInvoice } = require('electron');
 // 1. ذخیره فاکتور با فرمت .itinv
 async function saveEditableInvoice() {
     // گرفتن اطلاعات خریدار
+    // گرفتن اطلاعات خریدار
     const customerData = {
         name: document.getElementById('invCustName').value,
         phone: document.getElementById('invCustPhone').value,
         type: document.getElementById('invCustType').value,
         address: document.getElementById('invCustAddress').value,
-        desc: document.getElementById('invCustDesc').value
+        desc: document.getElementById('invCustDesc').value,
+        customNumber: document.getElementById('invCustomNumber')?.value || ''
     };
 
     if (!customerData.name) return showMsg("خطا", "لطفا حداقل نام خریدار را وارد کنید.");
@@ -120,12 +122,13 @@ function loadInvoiceDataIntoForm(data) {
     }
 
     // پر کردن فیلدهای خریدار
-    document.getElementById('invCustName').value = data.customer.name || '';
     document.getElementById('invCustPhone').value = data.customer.phone || '';
     document.getElementById('invCustType').value = data.customer.type || 'حقیقی';
     document.getElementById('invCustAddress').value = data.customer.address || '';
     document.getElementById('invCustDesc').value = data.customer.desc || '';
-
+    if (document.getElementById('invCustomNumber')) {
+        document.getElementById('invCustomNumber').value = data.customer.customNumber || data.invoiceNumber || '';
+    }
     // پاک کردن جدول فعلی کالاها
     const tbody = document.getElementById('invoiceRows');
     tbody.innerHTML = '';
