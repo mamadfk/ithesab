@@ -8,7 +8,7 @@ try {
     window.persianDate = require('persian-date');
 } catch (e) {}
 
-// مسیرها و متغیرهای گلوبال (قابل دسترس در تمام فایل‌ها)
+// مسیرها و متغیرهای گلوبال
 var userDataPath = (process.env.APPDATA || (process.platform == 'darwin' ? process.env.HOME + '/Library/Preferences' : process.env.HOME + "/.local/share")) + "/IT-Accounting-Data";
 var dbPath = path.join(userDataPath, 'db.json');
 var logPath = path.join(userDataPath, 'log.json');
@@ -29,14 +29,14 @@ window.imagesPath = imagesPath;
 window.userDataPath = userDataPath;
 
 // توابع کمکی و عمومی
-window.formatCurrency = (inp) => { let v=inp.value.replace(/,/g,'').replace(/\D/g,''); inp.value=v?parseInt(v).toLocaleString():''; };
-window.parseCurrency = function(v) { if(!v) return 0; return parseInt(v.toString().replace(/,/g,'').replace(/\D/g,'')) || 0; };
+window.formatCurrency = (inp) => { let v = inp.value.replace(/,/g,'').replace(/\D/g,''); inp.value = v ? parseInt(v).toLocaleString() : ''; };
+window.parseCurrency = function(v) { if (!v) return 0; return parseInt(v.toString().replace(/,/g,'').replace(/\D/g,'')) || 0; };
 window.toPersianDate = function(iso) { return iso ? new Date(iso).toLocaleDateString('fa-IR') : '-'; };
 
 window.deleteImage = function(fileName) {
-    if(fileName && fileName !== 'default.png' && fileName !== '') {
+    if (fileName && fileName !== 'default.png' && fileName !== '') {
         const p = path.join(imagesPath, fileName);
-        if(fs.existsSync(p)) fs.unlinkSync(p);
+        if (fs.existsSync(p)) fs.unlinkSync(p);
     }
 };
 
@@ -45,14 +45,26 @@ window.showConfirm = function(msg, callback) {
     document.getElementById('confirmModal').style.display = 'flex';
     document.getElementById('confirmBtnYes').onclick = () => { closeConfirm(); callback(); };
 };
-window.closeConfirm = function() { document.getElementById('confirmModal').style.display = 'none'; };
-window.showMsg = function(t, b) { document.getElementById('msgTitle').innerText = t; document.getElementById('msgBody').innerText = b; document.getElementById('msgModal').style.display = 'flex'; };
-window.closeModal = function(id) { 
-    document.getElementById(id).style.display = 'none'; 
-    if(id === 'buyModal' && typeof stopCamera === 'function') { stopCamera(); document.getElementById('fileInput').value = ''; }
+
+window.closeConfirm = function() { 
+    document.getElementById('confirmModal').style.display = 'none'; 
 };
 
-// مدیریت دیتابیس
+window.showMsg = function(t, b) { 
+    document.getElementById('msgTitle').innerText = t; 
+    document.getElementById('msgBody').innerText = b; 
+    document.getElementById('msgModal').style.display = 'flex'; 
+};
+
+window.closeModal = function(id) { 
+    document.getElementById(id).style.display = 'none'; 
+    if (id === 'buyModal' && typeof stopCamera === 'function') { 
+        stopCamera(); 
+        document.getElementById('fileInput').value = ''; 
+    }
+};
+
+// مدیریت دیتابیس و همگام‌سازی پکیج‌ها
 window.syncKitsWithProducts = function() {
     if (!db.kits || !Array.isArray(db.kits)) return false;
     let changed = false;
@@ -71,17 +83,39 @@ window.syncKitsWithProducts = function() {
     return changed;
 };
 
-window.saveDB = function() { fs.writeFileSync(dbPath, JSON.stringify(db, null, 2)); };
+window.saveDB = function() { 
+    fs.writeFileSync(dbPath, JSON.stringify(db, null, 2)); 
+};
 
 window.loadDB = function() {
-    if (fs.existsSync(dbPath)) { try { const t = JSON.parse(fs.readFileSync(dbPath)); db = { ...db, ...t }; window.db = db; } catch (e) {} } else window.saveDB();
-    if (fs.existsSync(logPath)) { try { dbLog = JSON.parse(fs.readFileSync(logPath)); window.dbLog = dbLog; } catch (e) {} }
-    if (fs.existsSync(trashPath)) { try { dbTrash = JSON.parse(fs.readFileSync(trashPath)); window.dbTrash = dbTrash; } catch (e) {} }
+    if (fs.existsSync(dbPath)) { 
+        try { 
+            const t = JSON.parse(fs.readFileSync(dbPath)); 
+            db = { ...db, ...t }; 
+            window.db = db; 
+        } catch (e) {} 
+    } else {
+        window.saveDB();
+    }
 
-    if(!db.settings.storeInfo) db.settings.storeInfo = {};
-    if(!db.settings.tags) db.settings.tags = ["CPU", "GPU"];
-    if(!db.settings.units) db.settings.units = [{label: "عدد", type: "int"}];
-    if(!db.kits) db.kits = []; 
+    if (fs.existsSync(logPath)) { 
+        try { 
+            dbLog = JSON.parse(fs.readFileSync(logPath)); 
+            window.dbLog = dbLog; 
+        } catch (e) {} 
+    }
+
+    if (fs.existsSync(trashPath)) { 
+        try { 
+            dbTrash = JSON.parse(fs.readFileSync(trashPath)); 
+            window.dbTrash = dbTrash; 
+        } catch (e) {} 
+    }
+
+    if (!db.settings.storeInfo) db.settings.storeInfo = {};
+    if (!db.settings.tags) db.settings.tags = ["CPU", "GPU"];
+    if (!db.settings.units) db.settings.units = [{label: "عدد", type: "int"}];
+    if (!db.kits) db.kits = []; 
     window.syncKitsWithProducts();
 
     if (typeof applyTheme === 'function') applyTheme(); 
@@ -90,31 +124,26 @@ window.loadDB = function() {
 };
 
 window.addLog = function(action, collection, oldData, newData) {
-    dbLog.push({ date: new Date().toISOString(), action: action, collection: collection, oldData: oldData ? JSON.parse(JSON.stringify(oldData)) : null, newData: newData ? JSON.parse(JSON.stringify(newData)) : null });
+    dbLog.push({ 
+        date: new Date().toISOString(), 
+        action: action, 
+        collection: collection, 
+        oldData: oldData ? JSON.parse(JSON.stringify(oldData)) : null, 
+        newData: newData ? JSON.parse(JSON.stringify(newData)) : null 
+    });
     fs.writeFileSync(logPath, JSON.stringify(dbLog, null, 2));
 };
 
 window.moveToTrash = function(collection, item) {
-    if(!dbTrash[collection]) dbTrash[collection] = [];
+    if (!dbTrash[collection]) dbTrash[collection] = [];
     dbTrash[collection].push({ ...item, deletedAt: new Date().toISOString() });
     fs.writeFileSync(trashPath, JSON.stringify(dbTrash, null, 2));
 };
-function addLog(action, collection, oldData, newData) {
-    dbLog.push({ date: new Date().toISOString(), action: action, collection: collection, oldData: oldData ? JSON.parse(JSON.stringify(oldData)) : null, newData: newData ? JSON.parse(JSON.stringify(newData)) : null });
-    fs.writeFileSync(logPath, JSON.stringify(dbLog, null, 2));
-}
 
-function moveToTrash(collection, item) {
-    if(!dbTrash[collection]) dbTrash[collection] = [];
-    dbTrash[collection].push({ ...item, deletedAt: new Date().toISOString() });
-    fs.writeFileSync(trashPath, JSON.stringify(dbTrash, null, 2));
-}
-
-function showPanel(id) {
+window.showPanel = function(id) {
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     document.getElementById(id).classList.add('active');
 
-    // مخفی‌سازی المان‌های شناور فاکتور و تقویم در هنگام تعویض پنل
     if (typeof autocompleteBox !== 'undefined' && autocompleteBox) {
         autocompleteBox.style.display = 'none';
     }
@@ -122,20 +151,25 @@ function showPanel(id) {
         $('.datepicker-plot-area').hide();
     }
 
-    if (id==='buyPanel') renderInventory();
-    if (id==='sellPanel') loadSellItems();
-    if (id==='home') { updateChart(); updateFinanceWidget(); }
-    if (id==='reportsPanel') loadReports();
-    if (id==='settingsPanel') loadSettingsUI();
-    
-    if (id==='invoicePanel') { 
-        if(!document.getElementById('invoiceRows').innerHTML.trim()) {
+    if (id === 'buyPanel' && typeof renderInventory === 'function') renderInventory();
+    if (id === 'sellPanel' && typeof loadSellItems === 'function') loadSellItems();
+    if (id === 'home') { 
+        if (typeof updateChart === 'function') updateChart(); 
+        if (typeof updateFinanceWidget === 'function') updateFinanceWidget(); 
+    }
+    if (id === 'reportsPanel' && typeof loadReports === 'function') loadReports();
+    if (id === 'settingsPanel' && typeof loadSettingsUI === 'function') loadSettingsUI();
+
+    if (id === 'invoicePanel') { 
+        if (!document.getElementById('invoiceRows').innerHTML.trim() && typeof addInvoiceRow === 'function') {
             addInvoiceRow(); 
         }
     }
-    
-    if (id==='systemLogsPanel' && window.loadSystemLogs) loadSystemLogs();
-}
+
+    if (id === 'systemLogsPanel' && window.loadSystemLogs) loadSystemLogs();
+};
 
 // اجرای اولیه
-$(document).ready(() => { loadDB(); });
+$(document).ready(() => { 
+    window.loadDB(); 
+});

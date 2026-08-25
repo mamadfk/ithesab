@@ -1,30 +1,79 @@
 function showInvoiceTab(id) {
-    document.getElementById('newInvoice').style.display = 'none'; document.getElementById('invoiceSettings').style.display = 'none'; document.getElementById(id).style.display = 'block';
+    document.getElementById('newInvoice').style.display = 'none'; 
+    document.getElementById('invoiceSettings').style.display = 'none'; 
+    document.getElementById(id).style.display = 'block';
     if (id === 'invoiceSettings') loadStoreSettings();
     else if (id === 'newInvoice') {
-        document.getElementById('invCustName').value = ''; document.getElementById('invCustPhone').value = ''; document.getElementById('invCustType').value = 'حقیقی'; document.getElementById('invCustAddress').value = ''; document.getElementById('invCustDesc').value = '';
+        document.getElementById('invCustName').value = ''; 
+        document.getElementById('invCustPhone').value = ''; 
+        document.getElementById('invCustType').value = 'حقیقی'; 
+        document.getElementById('invCustAddress').value = ''; 
+        document.getElementById('invCustDesc').value = '';
         if (document.getElementById('invCustomNumber')) document.getElementById('invCustomNumber').value = '';
-        document.getElementById('invoiceRows').innerHTML = ''; document.getElementById('invSubTotal').innerText = '0'; document.getElementById('invDiscountTotal').innerText = '0'; document.getElementById('invTaxTotal').innerText = '0'; document.getElementById('invFinalTotal').innerText = '0';
+        document.getElementById('invoiceRows').innerHTML = ''; 
+        document.getElementById('invSubTotal').innerText = '0'; 
+        document.getElementById('invDiscountTotal').innerText = '0'; 
+        document.getElementById('invTaxTotal').innerText = '0'; 
+        document.getElementById('invFinalTotal').innerText = '0';
         addInvoiceRow();
     }
 }
+window.showInvoiceTab = showInvoiceTab;
 
 function loadStoreSettings() {
-    const s = db.settings.storeInfo;
-    ['storeName','storeOwner','storePhone','storeMobile','storeWeb','storeInsta','storeAddress'].forEach(k => document.getElementById(k).value = s[k.replace('store','').toLowerCase()] || '');
-    document.getElementById('storeDesc').value = s.desc||'';
-    if(s.logo) { storeLogoPath=s.logo; document.getElementById('logoPreview').src=path.join(imagesPath,s.logo); document.getElementById('logoPreview').style.display='block'; }
+    const s = db.settings.storeInfo || {};
+    ['storeName','storeOwner','storePhone','storeMobile','storeWeb','storeInsta','storeAddress'].forEach(k => {
+        const el = document.getElementById(k);
+        if (el) el.value = s[k.replace('store','').toLowerCase()] || '';
+    });
+    const descEl = document.getElementById('storeDesc');
+    if (descEl) descEl.value = s.desc || '';
+    if (s.logo) { 
+        storeLogoPath = s.logo; 
+        const prev = document.getElementById('logoPreview');
+        if (prev) {
+            prev.src = path.join(imagesPath, s.logo); 
+            prev.style.display = 'block'; 
+        }
+    }
 }
+window.loadStoreSettings = loadStoreSettings;
 
-document.getElementById('logoInput').addEventListener('change', e=>{ 
-    if(e.target.files[0]){ const f=e.target.files[0], n=`logo-${Date.now()}${path.extname(f.path)}`; fs.copyFileSync(f.path, path.join(imagesPath,n)); storeLogoPath=n; document.getElementById('logoPreview').src=path.join(imagesPath,n); document.getElementById('logoPreview').style.display='block'; } 
+let storeLogoPath = "";
+document.addEventListener('DOMContentLoaded', () => {
+    const logoInput = document.getElementById('logoInput');
+    if (logoInput) {
+        logoInput.addEventListener('change', e => { 
+            if (e.target.files[0]) { 
+                const f = e.target.files[0], n = `logo-${Date.now()}${path.extname(f.path)}`; 
+                fs.copyFileSync(f.path, path.join(imagesPath, n)); 
+                storeLogoPath = n; 
+                document.getElementById('logoPreview').src = path.join(imagesPath, n); 
+                document.getElementById('logoPreview').style.display = 'block'; 
+            } 
+        });
+    }
 });
-function removeLogo() { storeLogoPath=""; document.getElementById('logoPreview').style.display='none'; }
+
+function removeLogo() { 
+    storeLogoPath = ""; 
+    const prev = document.getElementById('logoPreview');
+    if (prev) prev.style.display = 'none'; 
+}
+window.removeLogo = removeLogo;
+
 function saveStoreInfo() {
     const s = { logo: storeLogoPath, desc: document.getElementById('storeDesc').value };
-    ['storeName','storeOwner','storePhone','storeMobile','storeWeb','storeInsta','storeAddress'].forEach(k => { s[k.replace('store','').toLowerCase()] = document.getElementById(k).value; });
-    if(!s.name) return showMsg("!","نام فروشگاه؟"); db.settings.storeInfo = s; saveDB(); showMsg("موفق","ذخیره شد");
+    ['storeName','storeOwner','storePhone','storeMobile','storeWeb','storeInsta','storeAddress'].forEach(k => { 
+        s[k.replace('store','').toLowerCase()] = document.getElementById(k).value; 
+    });
+    if (!s.name) return showMsg("!", "نام فروشگاه الزامی است."); 
+    db.settings.storeInfo = s; 
+    saveDB(); 
+    showMsg("موفق", "مشخصات فروشگاه ذخیره شد.");
 }
+window.saveStoreInfo = saveStoreInfo;
+
 var autocompleteBox = document.createElement('div'); 
 autocompleteBox.setAttribute('class', 'autocomplete-box'); 
 document.body.appendChild(autocompleteBox);
@@ -39,8 +88,10 @@ document.addEventListener('click', function (e) {
 function addInvoiceRow() {
     const tr = document.createElement('tr');
     tr.innerHTML = `<td><input type="text" class="inv-item-search" placeholder="جستجوی کالا..."></td><td><input type="number" value="1" step="any" oninput="calcInvRow(this)"></td><td><input onkeyup="formatCurrency(this);calcInvRow(this)"></td><td><input onkeyup="formatCurrency(this);calcInvRow(this)"></td><td><input onkeyup="formatCurrency(this);calcInvRow(this)"></td><td><input readonly></td><td style="cursor:pointer; color:red; font-size:18px;" onclick="this.parentElement.remove();calcInvTotal()">×</td>`;
-    document.getElementById('invoiceRows').appendChild(tr); setupAutocomplete(tr.querySelector('.inv-item-search'));
+    document.getElementById('invoiceRows').appendChild(tr); 
+    setupAutocomplete(tr.querySelector('.inv-item-search'));
 }
+window.addInvoiceRow = addInvoiceRow;
 
 function setupAutocomplete(input) {
     input.addEventListener('input', function() {
@@ -82,42 +133,102 @@ function calcInvTotal() {
     });
     document.getElementById('invSubTotal').innerText = sub.toLocaleString(); document.getElementById('invDiscountTotal').innerText = dis.toLocaleString(); document.getElementById('invTaxTotal').innerText = tax.toLocaleString(); document.getElementById('invFinalTotal').innerText = fin.toLocaleString();
 }
+window.calcInvTotal = calcInvTotal;
 
 function fillInvoiceData() {
-    const s = db.settings.storeInfo, custName = document.getElementById('invCustName').value;
+    const s = db.settings.storeInfo || {}, custName = document.getElementById('invCustName').value.trim();
     if (!s || !s.name) { showMsg("خطا", "لطفا ابتدا مشخصات فروشگاه را در بخش تنظیمات تکمیل کنید."); return false; }
     if (!custName) { showMsg("خطا", "نام خریدار الزامی است."); return false; }
-    const rows = document.querySelectorAll('#invoiceRows tr'); let hasItem = false; rows.forEach(row => { if(row.querySelectorAll('input')[0].value) hasItem = true; });
-    if(!hasItem) { showMsg("خطا", "فاکتور خالی است. لطفا حداقل یک کالا وارد کنید."); return false; }
+    
+    const rows = document.querySelectorAll('#invoiceRows tr'); 
+    let hasItem = false; 
+    rows.forEach(row => { if (row.querySelectorAll('input')[0].value.trim()) hasItem = true; });
+    if (!hasItem) { showMsg("خطا", "فاکتور خالی است. لطفا حداقل یک کالا وارد کنید."); return false; }
 
-    document.getElementById('pdfStoreName').innerText = s.name; document.getElementById('pdfStoreDesc').innerText = s.desc || ''; 
-    const logoEl = document.getElementById('pdfLogoImg'); if (s.logo) { logoEl.src = path.join(imagesPath, s.logo); logoEl.style.display = 'block'; } else { logoEl.style.display = 'none'; }
-    const setInfo = (idWrap, idVal, val) => { const el = document.getElementById(idVal), wrap = document.getElementById(idWrap); if(val) { el.innerText = val; wrap.style.display = 'inline-block'; } else { wrap.style.display = 'none'; } };
-    setInfo('pdfPhoneWrap', 'pdfPhone', s.phone); setInfo('pdfMobileWrap', 'pdfMobile', s.mobile); setInfo('pdfWebWrap', 'pdfWeb', s.web); setInfo('pdfInstaWrap', 'pdfInsta', s.insta); setInfo('pdfAddressWrap', 'pdfAddress', s.address);
-    const customInvNum = (document.getElementById('invCustomNumber')?.value || '').trim();
+    document.getElementById('pdfStoreName').innerText = s.name; 
+    document.getElementById('pdfStoreDesc').innerText = s.desc || ''; 
+    const logoEl = document.getElementById('pdfLogoImg'); 
+    if (s.logo) { 
+        logoEl.src = path.join(imagesPath, s.logo); 
+        logoEl.style.display = 'block'; 
+    } else { 
+        logoEl.style.display = 'none'; 
+        logoEl.removeAttribute('src');
+    }
+    
+    const setInfo = (idWrap, idVal, val) => { 
+        const el = document.getElementById(idVal), wrap = document.getElementById(idWrap); 
+        if (val) { el.innerText = val; wrap.style.display = 'inline-block'; } 
+        else { wrap.style.display = 'none'; } 
+    };
+    setInfo('pdfPhoneWrap', 'pdfPhone', s.phone); 
+    setInfo('pdfMobileWrap', 'pdfMobile', s.mobile); 
+    setInfo('pdfWebWrap', 'pdfWeb', s.web); 
+    setInfo('pdfInstaWrap', 'pdfInsta', s.insta); 
+    setInfo('pdfAddressWrap', 'pdfAddress', s.address);
+
+    const customNum = (document.getElementById('invCustomNumber')?.value || '').trim();
     document.getElementById('pdfDate').innerText = new Date().toLocaleDateString('fa-IR'); 
-    document.getElementById('pdfInvNum').innerText = customInvNum || Math.floor(1000 + Math.random() * 9000); 
+    document.getElementById('pdfInvNum').innerText = customNum || Math.floor(1000 + Math.random() * 9000); 
     document.getElementById('pdfCustName').innerText = custName; 
     document.getElementById('pdfCustPhone').innerText = document.getElementById('invCustPhone').value; 
     document.getElementById('pdfCustType').innerText = document.getElementById('invCustType').value; 
     document.getElementById('pdfCustAddress').innerText = document.getElementById('invCustAddress').value; 
     document.getElementById('pdfCustDesc').innerText = document.getElementById('invCustDesc').value;
-    const pdfBody = document.getElementById('pdfRows'); pdfBody.innerHTML = '';
-    rows.forEach((row, index) => { const inputs = row.querySelectorAll('input'); const name = inputs[0].value, qty = inputs[1].value, price = inputs[2].value, total = inputs[5].value; if (name) pdfBody.innerHTML += `<tr><td>${index + 1}</td><td>${name}</td><td>${qty}</td><td>${price}</td><td>${total}</td></tr>`; });
 
-    document.getElementById('pdfSubTotal').innerText = document.getElementById('invSubTotal').innerText; document.getElementById('pdfDiscount').innerText = document.getElementById('invDiscountTotal').innerText; document.getElementById('pdfTax').innerText = document.getElementById('invTaxTotal').innerText; document.getElementById('pdfFinal').innerText = document.getElementById('invFinalTotal').innerText;
+    const pdfBody = document.getElementById('pdfRows'); 
+    pdfBody.innerHTML = '';
+    let rowIdx = 1;
+    rows.forEach(row => { 
+        const inputs = row.querySelectorAll('input'); 
+        const name = inputs[0].value.trim(), qty = inputs[1].value, price = inputs[2].value, total = inputs[5].value; 
+        if (name) pdfBody.innerHTML += `<tr><td>${rowIdx++}</td><td>${name}</td><td>${qty}</td><td>${price}</td><td>${total}</td></tr>`; 
+    });
+
+    document.getElementById('pdfSubTotal').innerText = document.getElementById('invSubTotal').innerText; 
+    document.getElementById('pdfDiscount').innerText = document.getElementById('invDiscountTotal').innerText; 
+    document.getElementById('pdfTax').innerText = document.getElementById('invTaxTotal').innerText; 
+    document.getElementById('pdfFinal').innerText = document.getElementById('invFinalTotal').innerText;
     return true; 
 }
+window.fillInvoiceData = fillInvoiceData;
 
-function previewInvoice() { document.getElementById('previewArea').innerHTML = ''; if (!fillInvoiceData()) return; document.getElementById('previewArea').innerHTML = document.getElementById('invoiceTemplate').innerHTML; document.getElementById('previewModal').style.display = 'flex'; }
+function previewInvoice() { 
+    document.getElementById('previewArea').innerHTML = ''; 
+    if (!fillInvoiceData()) return; 
+    document.getElementById('previewArea').innerHTML = document.getElementById('invoiceTemplate').innerHTML; 
+    document.getElementById('previewModal').style.display = 'flex'; 
+}
+window.previewInvoice = previewInvoice;
 
 async function downloadPDF() {
-    document.getElementById('previewArea').innerHTML = ''; if(!fillInvoiceData()) return;
-    const el = document.getElementById('invoiceTemplate'); el.style.display = 'block';
-    const opt = { margin: 0, filename: `Inv.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } };
+    document.getElementById('previewArea').innerHTML = ''; 
+    if (!fillInvoiceData()) return;
+    const el = document.getElementById('invoiceTemplate'); 
+    el.style.display = 'block';
+    
+    const opt = { 
+        margin: 0, 
+        filename: `Inv.pdf`, 
+        image: { type: 'jpeg', quality: 0.98 }, 
+        html2canvas: { scale: 2, useCORS: true }, 
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } 
+    };
+
     try {
-        const defaultName = `Factor_${document.getElementById('invCustName').value}.pdf`;
+        const defaultName = `Factor_${document.getElementById('invCustName').value.trim() || 'Customer'}.pdf`;
         const filePath = await ipcRenderer.invoke('dialog:savePdf', defaultName);
-        if (filePath) { const pdfBuffer = await html2pdf().set(opt).from(el).outputPdf('arraybuffer'); fs.writeFileSync(filePath, Buffer.from(pdfBuffer)); showMsg("موفق", "فاکتور ذخیره شد."); shell.showItemInFolder(filePath); }
-    } catch (err) { console.error(err); showMsg("خطا", "مشکل در ساخت PDF: " + err.message); } finally { el.style.display = 'none'; }
+        if (filePath) { 
+            const pdfBuffer = await html2pdf().set(opt).from(el).outputPdf('arraybuffer'); 
+            fs.writeFileSync(filePath, Buffer.from(pdfBuffer)); 
+            showMsg("موفق", "فاکتور ذخیره شد."); 
+            shell.showItemInFolder(filePath); 
+        }
+    } catch (err) { 
+        console.error(err); 
+        showMsg("خطا", "مشکل در ساخت PDF: " + err.message); 
+    } finally { 
+        el.style.display = 'none'; 
+    }
 }
+window.downloadPDF = downloadPDF;

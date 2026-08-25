@@ -152,19 +152,13 @@ table.report-table tr:hover { background: #333; }
 
 /* --- قالب PDF (مخصوص پرینت/خروجی) --- */
 #invoiceTemplate {
-    display: none;
-    position: absolute;
-    left: -9999px;
-    top: -9999px;
-    width: 210mm; 
-    min-height: 297mm;
-    background: white; 
-    color: black;
+    display: none; /* در حالت عادی مخفی */
+    width: 210mm; min-height: 297mm;
+    background: white; color: black;
     font-family: 'Segoe UI', Tahoma, sans-serif;
     padding: 20px 30px;
-    box-sizing: border-box; 
-    direction: rtl;
-    border: 1px solid #ccc;
+    box-sizing: border-box; direction: rtl;
+    border: 1px solid #ccc; /* فقط برای پیش‌نمایش */
 }
 .pdf-header {
     display: flex; justify-content: space-between; align-items: center;
