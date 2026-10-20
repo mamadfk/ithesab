@@ -2,11 +2,18 @@ var currentFinanceHistory = [];
 var reportSortOrder = 'desc';
 window.reportSortOrder = reportSortOrder;
 
+function initAllDatepickers() {
+    if (!window.$ || !$.fn || !$.fn.persianDatepicker) return;
+    const cfg = { format: 'YYYY/MM/DD', autoClose: true, initialValue: false, observer: true };
+    $('#reportDateFrom').persianDatepicker({ ...cfg, onSelect: function(unix) { $('#reportDateFromUnix').val(unix); loadReports(); } });
+    $('#reportDateTo').persianDatepicker({ ...cfg, onSelect: function(unix) { $('#reportDateToUnix').val(unix); loadReports(); } });
+    $('#chartDateFrom').persianDatepicker({ ...cfg, onSelect: function(unix) { $('#chartDateFromUnix').val(unix); } });
+    $('#chartDateTo').persianDatepicker({ ...cfg, onSelect: function(unix) { $('#chartDateToUnix').val(unix); } });
+}
+window.initAllDatepickers = initAllDatepickers;
+
 $(document).ready(() => {
-    $('#reportDateFrom').persianDatepicker({ format: 'YYYY/MM/DD', autoClose: true, initialValue: false, onSelect: function(unix) { $('#reportDateFromUnix').val(unix); loadReports(); } });
-    $('#reportDateTo').persianDatepicker({ format: 'YYYY/MM/DD', autoClose: true, initialValue: false, onSelect: function(unix) { $('#reportDateToUnix').val(unix); loadReports(); } });
-    $('#chartDateFrom').persianDatepicker({ format: 'YYYY/MM/DD', autoClose: true, initialValue: false, onSelect: function(unix) { $('#chartDateFromUnix').val(unix); } });
-    $('#chartDateTo').persianDatepicker({ format: 'YYYY/MM/DD', autoClose: true, initialValue: false, onSelect: function(unix) { $('#chartDateToUnix').val(unix); } });
+    initAllDatepickers();
 });
 
 function calculateInstallment() {

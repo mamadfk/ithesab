@@ -18,6 +18,11 @@ body {
 /* حل مشکل انتخاب نشدن متن در اینپوت‌ها */
 input, textarea { user-select: text; }
 
+.datepicker-plot-area {
+    z-index: 999999 !important;
+    font-family: inherit !important;
+}
+
 /* --- نوار ابزار و پنل‌ها --- */
 .toolbar {
     padding: 15px; background: rgba(30, 30, 30, 0.95);
@@ -259,4 +264,93 @@ pre {
     font-family: Consolas, monospace;
     white-space: pre-wrap;
     word-wrap: break-word;
+}
+
+/* === استایل‌های اختصاصی فاکتور رسمی دارایی === */
+.official-form-box {
+    background: #252525;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #444;
+    margin-bottom: 15px;
+}
+.official-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+.official-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+#officialInvoiceTemplate {
+    display: none;
+    width: 290mm;
+    min-height: 200mm;
+    background: #fff;
+    color: #000;
+    font-family: Tahoma, 'Segoe UI', Arial, sans-serif;
+    padding: 10px 15px;
+    box-sizing: border-box;
+    direction: rtl;
+    border: 1px solid #999;
+}
+.off-pdf-page {
+    width: 100%;
+    margin: 0 auto;
+}
+table.off-border-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+    line-height: 1.4;
+    border: 1.5px solid #000;
+}
+table.off-border-table th, 
+table.off-border-table td {
+    border: 1px solid #000;
+    padding: 4px 6px;
+    color: #000;
+}
+.off-section-title td {
+    text-align: center;
+    font-weight: bold;
+    font-size: 11px;
+    background: #eaeaea;
+    padding: 3px !important;
+}
+.off-items-table th {
+    text-align: center;
+    vertical-align: middle;
+    padding: 5px 3px;
+    font-size: 9.5px;
+}
+.off-items-table td {
+    padding: 4px;
+    font-size: 9.5px;
+}
+
+.digit-box-container {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    border: 1px solid #000;
+    height: 16px;
+    vertical-align: middle;
+}
+.digit-box {
+    display: inline-flex;
+    width: 14px;
+    height: 16px;
+    align-items: center;
+    justify-content: center;
+    font-size: 9.5px;
+    font-family: Tahoma, Arial, sans-serif;
+    border-left: 1px solid #000;
+    text-align: center;
+    direction: ltr;
+}
+.digit-box:last-child {
+    border-left: none;
 }

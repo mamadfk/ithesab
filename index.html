@@ -15,6 +15,7 @@
         <button class="btn" onclick="showPanel('home')">🏠داشبورد</button>
         <button class="btn" onclick="showPanel('reportsPanel')">📑 گزارشات</button>
         <button class="btn" onclick="showPanel('invoicePanel')">🧾 صدور فاکتور</button>
+        <button class="btn" style="background:#1b4d3e; border-color:#2ecc71;" onclick="showPanel('officialInvoicePanel')">🏛️ فاکتور رسمی</button>
         <div style="flex-grow: 1;"></div>
         <button class="btn" onclick="showPanel('systemLogsPanel')">🛡️ سوابق سیستم</button>
         <button class="btn" onclick="showPanel('settingsPanel')">⚙️ تنظیمات</button>
@@ -220,6 +221,151 @@
                     <div style="display:flex; justify-content:space-between; color:#aaa;"><span>جمع مالیات:</span><span id="invTaxTotal">0</span></div>
                     <hr>
                     <div style="display:flex; justify-content:space-between; color:#00ff00; font-weight:bold;"><span>قابل پرداخت:</span><span id="invFinalTotal">0</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5.5 پنل صدور فاکتور رسمی (استاندارد امور مالیاتی) -->
+    <div id="officialInvoicePanel" class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:15px; border-bottom:2px solid #2ecc71; padding-bottom:10px;">
+            <div>
+                <h2 style="margin:0; color:#2ecc71;">🏛️ صورتحساب رسمی فروش کالا و خدمات</h2>
+                <span style="font-size:12px; color:#aaa;">قالب استاندارد مالیاتی (شخص حقیقی / حقوقی)</span>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <button class="btn" style="background:#27ae60; color:#fff;" onclick="saveOfficialSellerSettings()">💾 ذخیره مشخصات فروشنده</button>
+                <button class="btn" style="background:#333;" onclick="previewOfficialInvoice()">👁️ پیش‌نمایش</button>
+                <button class="btn btn-primary" style="background:#2ecc71; border-color:#27ae60; color:#000; font-weight:bold;" onclick="downloadOfficialInvoicePDF()">📥 دانلود PDF رسمی (A4 افقی)</button>
+            </div>
+        </div>
+
+        <div class="official-form-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap;">
+                <div style="display:flex; gap:15px; align-items:center;">
+                    <div>
+                        <label style="font-size:12px; color:#aaa;">شماره فاکتور:</label>
+                        <input type="text" id="offInvNumber" style="width:130px; text-align:center; direction:ltr; margin:0;">
+                    </div>
+                    <div>
+                        <label style="font-size:12px; color:#aaa;">تاریخ صدور:</label>
+                        <input type="text" id="offInvDate" class="pdate-input" style="width:130px; margin:0;">
+                    </div>
+                    <div>
+                        <label style="font-size:12px; color:#aaa;">واحد مبالغ:</label>
+                        <select id="offCurrencyUnit" style="width:110px; margin:0;" onchange="applyTaxToAllRows()">
+                            <option value="ریال" selected>ریال</option>
+                            <option value="تومان">تومان</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display:flex; align-items:center; gap:8px; background:#1e2a1e; padding:8px 12px; border-radius:6px; border:1px solid #2ecc71;">
+                    <label style="margin:0; cursor:pointer; font-size:12px; color:#2ecc71; display:flex; align-items:center; gap:5px;">
+                        <input type="checkbox" id="offAutoTaxCheck" checked onchange="applyTaxToAllRows()" style="width:auto; margin:0;">
+                        محاسبه خودکار مالیات و عوارض:
+                    </label>
+                    <input type="number" id="offAutoTaxRate" value="10" min="0" max="100" style="width:55px; margin:0; padding:3px; text-align:center;" oninput="applyTaxToAllRows()">
+                    <span style="font-size:12px; color:#2ecc71;">٪</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="official-form-box">
+            <h4 style="margin:0 0 10px 0; color:#74b9ff; border-bottom:1px solid #444; padding-bottom:5px;">🏢 ۱. مشخصات فروشنده</h4>
+            <div class="official-grid-3">
+                <div><label>نام شخص حقیقی / حقوقی:</label><input type="text" id="offSellerName" placeholder="مثلاً: گروه فنی مهندسی تک شاپ"></div>
+                <div><label>کد ملی / شناسه ملی (۱۰ رقم):</label><input type="text" id="offSellerNationalCode" maxlength="11" placeholder="کد ملی فروشنده..."></div>
+                <div><label>شماره ثبت:</label><input type="text" id="offSellerRegNum" placeholder="شماره ثبت..."></div>
+            </div>
+            <div class="official-grid-4">
+                <div><label>استان:</label><input type="text" id="offSellerProvince" placeholder="خراسان رضوی"></div>
+                <div><label>شهرستان:</label><input type="text" id="offSellerCity" placeholder="مشهد"></div>
+                <div><label>شهر:</label><input type="text" id="offSellerTown" placeholder="مشهد"></div>
+                <div><label>کد پستی ۱۰ رقمی:</label><input type="text" id="offSellerPostalCode" maxlength="10" placeholder="کد پستی..."></div>
+            </div>
+            <div style="display:grid; grid-template-columns: 2fr 1fr; gap:10px;">
+                <div><label>نشانی کامل فروشنده:</label><input type="text" id="offSellerAddress" placeholder="خیابان، پلاک، طبقه، واحد..."></div>
+                <div><label>شماره تلفن / نمابر:</label><input type="text" id="offSellerPhone" placeholder="۰۹..."></div>
+            </div>
+        </div>
+
+        <div class="official-form-box">
+            <h4 style="margin:0 0 10px 0; color:#fab1a0; border-bottom:1px solid #444; padding-bottom:5px;">👤 ۲. مشخصات خریدار</h4>
+            <div class="official-grid-3">
+                <div><label>نام شخص حقیقی / حقوقی*:</label><input type="text" id="offBuyerName" placeholder="نام خریدار یا شرکت..."></div>
+                <div><label>شماره اقتصادی / شناسه ملی / کد ملی:</label><input type="text" id="offBuyerEcoCode" maxlength="14" placeholder="شناسه / کد ملی خریدار..."></div>
+                <div><label>شماره ثبت:</label><input type="text" id="offBuyerRegNum" placeholder="شماره ثبت خریدار..."></div>
+            </div>
+            <div class="official-grid-4">
+                <div><label>استان:</label><input type="text" id="offBuyerProvince" placeholder="استان..."></div>
+                <div><label>شهرستان:</label><input type="text" id="offBuyerCity" placeholder="شهرستان..."></div>
+                <div><label>شهر:</label><input type="text" id="offBuyerTown" placeholder="شهر..."></div>
+                <div><label>کد پستی ۱۰ رقمی:</label><input type="text" id="offBuyerPostalCode" maxlength="10" placeholder="کد پستی خریدار..."></div>
+            </div>
+            <div style="display:grid; grid-template-columns: 2fr 1fr; gap:10px;">
+                <div><label>نشانی کامل خریدار:</label><input type="text" id="offBuyerAddress" placeholder="آدرس محل اقامت یا شرکت خریدار..."></div>
+                <div><label>شماره تلفن / نمابر:</label><input type="text" id="offBuyerPhone" placeholder="تلفن تماس..."></div>
+            </div>
+        </div>
+
+        <div class="official-form-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h4 style="margin:0; color:#55efc4;">📦 ۳. مشخصات کالا یا خدمات مورد معامله</h4>
+                <button class="btn" style="background:#0984e3; color:#fff;" onclick="addOfficialInvoiceRow()">+ افزودن ردیف کالا</button>
+            </div>
+            
+            <div style="overflow-x:auto;">
+                <table class="report-table" style="font-size:11px;">
+                    <thead>
+                        <tr>
+                            <th width="3%">ردیف</th>
+                            <th width="7%">کد کالا</th>
+                            <th width="24%">شرح کالا یا خدمات</th>
+                            <th width="5%">تعداد</th>
+                            <th width="6%">واحد</th>
+                            <th width="11%">مبلغ واحد</th>
+                            <th width="11%">مبلغ کل</th>
+                            <th width="8%">تخفیف</th>
+                            <th width="11%">کل پس از تخفیف</th>
+                            <th width="7%">مالیات/عوارض</th>
+                            <th width="11%">جمع نهایی</th>
+                            <th width="3%">-</th>
+                        </tr>
+                    </thead>
+                    <tbody id="officialInvoiceRows"></tbody>
+                </table>
+            </div>
+
+            <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; background:#1a1a1a; padding:10px 15px; border-radius:6px; border:1px solid #333; font-size:12px; flex-wrap:wrap; gap:10px;">
+                <div>جمع مبلغ کل: <b id="offSumTotal" style="color:#fff;">0</b></div>
+                <div>جمع تخفیف: <b id="offSumDiscount" style="color:#ff7675;">0</b></div>
+                <div>مبلغ پس از تخفیف: <b id="offSumAfterDiscount" style="color:#ffeaa7;">0</b></div>
+                <div>جمع مالیات و عوارض: <b id="offSumTax" style="color:#74b9ff;">0</b></div>
+                <div style="font-size:14px; background:#223322; padding:5px 12px; border-radius:5px; border:1px solid #2ecc71;">
+                    مبلغ کل قابل پرداخت: <b id="offSumFinal" style="color:#2ecc71;">0</b>
+                </div>
+            </div>
+        </div>
+
+        <div class="official-form-box">
+            <div style="display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap;">
+                <div style="flex:1;">
+                    <label>توضیحات و شرایط ضمانت:</label>
+                    <textarea id="offInvoiceNotes" rows="2" placeholder="شرایط گارانتی و توضیحات تکمیلی..."></textarea>
+                </div>
+                <div style="width:250px;">
+                    <label>شرایط و نحوه فروش:</label>
+                    <div style="display:flex; gap:15px; margin-top:10px; background:#222; padding:10px; border-radius:6px;">
+                        <label style="margin:0; cursor:pointer; color:#fff; display:flex; align-items:center; gap:5px;">
+                            <input type="radio" name="offPaymentType" value="cash" checked style="width:auto; margin:0;">
+                            نقدی
+                        </label>
+                        <label style="margin:0; cursor:pointer; color:#fff; display:flex; align-items:center; gap:5px;">
+                            <input type="radio" name="offPaymentType" value="credit" style="width:auto; margin:0;">
+                            غیر نقدی
+                        </label>
+                    </div>
                 </div>
             </div>
         </div>
@@ -574,16 +720,192 @@
         </div>
     </div>
 
+    <!-- === قالب صورتحساب رسمی فروش کالا و خدمات (چاپ استاندارد A4 افقی) === -->
+    <div id="officialInvoiceTemplate">
+        <div class="off-pdf-page">
+            <table class="off-border-table off-header-table">
+                <tr>
+                    <td style="width:24%; vertical-align:middle; text-align:center; padding:4px;">
+                        <table style="width:100%; border-collapse:collapse; font-size:10px; margin:0;">
+                            <tr>
+                                <td style="border:1px solid #000; padding:2px; font-weight:bold; width:35%;">تاریخ:</td>
+                                <td style="border:1px solid #000; padding:2px;" id="pdfOffDateBoxes"></td>
+                            </tr>
+                            <tr>
+                                <td style="border:1px solid #000; padding:2px; font-weight:bold;">شماره فاکتور:</td>
+                                <td style="border:1px solid #000; padding:2px; text-align:center; font-weight:bold; font-size:11px;" id="pdfOffNumber"></td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td style="width:52%; vertical-align:middle; text-align:center;">
+                        <h2 style="margin:0; font-size:16px; font-weight:bold;">صورتحساب فروش کالا و خدمات</h2>
+                    </td>
+                    <td style="width:24%; vertical-align:middle; text-align:center; font-size:10px;">
+                        <b>شماره اقتصادی</b>
+                    </td>
+                </tr>
+            </table>
+
+            <table class="off-border-table" style="margin-top:-1px;">
+                <tr class="off-section-title">
+                    <td colspan="4">مشخصات فروشنده</td>
+                </tr>
+                <tr>
+                    <td style="width:40%;"><b>نام شخص حقیقی و حقوقی:</b> <span id="pdfOffSellerName"></span></td>
+                    <td style="width:28%;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span><b>کد ملی:</b></span>
+                            <span id="pdfOffSellerNationalCode"></span>
+                        </div>
+                    </td>
+                    <td style="width:32%;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span><b>شماره ثبت:</b></span>
+                            <span id="pdfOffSellerRegNum"></span>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="padding:0;">
+                        <table style="width:100%; border-collapse:collapse; margin:0;">
+                            <tr>
+                                <td style="border:none; border-left:1px solid #000; width:35%;">
+                                    <b>نشانی کامل: استان:</b> <span id="pdfOffSellerProvince"></span>
+                                    <b>شهرستان:</b> <span id="pdfOffSellerCity"></span>
+                                </td>
+                                <td style="border:none; border-left:1px solid #000; width:35%;">
+                                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                                        <span><b>کد پستی ۱۰ رقمی:</b></span>
+                                        <span id="pdfOffSellerPostalCode"></span>
+                                    </div>
+                                </td>
+                                <td style="border:none; width:30%;">
+                                    <b>شهر:</b> <span id="pdfOffSellerTown"></span>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="width:70%;"><b>نشانی کامل:</b> <span id="pdfOffSellerAddress"></span></td>
+                    <td colspan="2" style="width:30%;"><b>شماره تلفن / نمابر:</b> <span id="pdfOffSellerPhone"></span></td>
+                </tr>
+            </table>
+
+            <table class="off-border-table" style="margin-top:-1px;">
+                <tr class="off-section-title">
+                    <td colspan="4">مشخصات خریدار</td>
+                </tr>
+                <tr>
+                    <td style="width:40%;"><b>نام شخص حقیقی و حقوقی:</b> <span id="pdfOffBuyerName"></span></td>
+                    <td style="width:28%;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span><b>شماره اقتصادی / شناسه ملی:</b></span>
+                            <span id="pdfOffBuyerEcoCode"></span>
+                        </div>
+                    </td>
+                    <td style="width:32%;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span><b>شماره ثبت:</b></span>
+                            <span id="pdfOffBuyerRegNum"></span>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="padding:0;">
+                        <table style="width:100%; border-collapse:collapse; margin:0;">
+                            <tr>
+                                <td style="border:none; border-left:1px solid #000; width:35%;">
+                                    <b>نشانی کامل: استان:</b> <span id="pdfOffBuyerProvince"></span>
+                                    <b>شهرستان:</b> <span id="pdfOffBuyerCity"></span>
+                                </td>
+                                <td style="border:none; border-left:1px solid #000; width:35%;">
+                                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                                        <span><b>کد پستی ۱۰ رقمی:</b></span>
+                                        <span id="pdfOffBuyerPostalCode"></span>
+                                    </div>
+                                </td>
+                                <td style="border:none; width:30%;">
+                                    <b>شهر:</b> <span id="pdfOffBuyerTown"></span>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="width:70%;"><b>نشانی کامل:</b> <span id="pdfOffBuyerAddress"></span></td>
+                    <td colspan="2" style="width:30%;"><b>شماره تلفن / نمابر:</b> <span id="pdfOffBuyerPhone"></span></td>
+                </tr>
+            </table>
+
+            <table class="off-border-table off-items-table" style="margin-top:-1px;">
+                <tr class="off-section-title">
+                    <td colspan="11">مشخصات کالا یا خدمات مورد معامله</td>
+                </tr>
+                <thead>
+                    <tr style="background:#f2f2f2; font-weight:bold;">
+                        <th width="3%">ردیف</th>
+                        <th width="6%">کد کالا</th>
+                        <th width="26%">شرح کالا یا خدمات</th>
+                        <th width="6%">تعداد/ مقدار</th>
+                        <th width="6%">واحد اندازه‌گیری</th>
+                        <th width="10%">مبلغ واحد <span class="pdf-curr-label">(ریال)</span></th>
+                        <th width="11%">مبلغ کل <span class="pdf-curr-label">(ریال)</span></th>
+                        <th width="7%">مبلغ تخفیف</th>
+                        <th width="11%">مبلغ کل پس از تخفیف <span class="pdf-curr-label">(ریال)</span></th>
+                        <th width="7%">جمع مالیات و عوارض <span class="pdf-curr-label">(ریال)</span></th>
+                        <th width="11%">جمع مبلغ کل بعلاوه جمع مالیات و عوارض <span class="pdf-curr-label">(ریال)</span></th>
+                    </tr>
+                </thead>
+                <tbody id="pdfOffItemsRows"></tbody>
+                <tfoot>
+                    <tr style="font-weight:bold; background:#fafafa;">
+                        <td colspan="6" style="text-align:center;">جمع</td>
+                        <td id="pdfOffSumTotal" style="text-align:left; direction:ltr;"></td>
+                        <td id="pdfOffSumDiscount" style="text-align:left; direction:ltr;"></td>
+                        <td id="pdfOffSumAfterDiscount" style="text-align:left; direction:ltr;"></td>
+                        <td id="pdfOffSumTax" style="text-align:left; direction:ltr;"></td>
+                        <td id="pdfOffSumFinal" style="text-align:left; direction:ltr;"></td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <table class="off-border-table" style="margin-top:-1px;">
+                <tr>
+                    <td style="width:30%;">
+                        <b>شرایط و نحوه فروش:</b>
+                        &nbsp;&nbsp;
+                        نقدی <span id="pdfOffPayCashCheck" style="font-size:13px; font-weight:bold;">☑</span>
+                        &nbsp;&nbsp;
+                        غیر نقدی <span id="pdfOffPayCreditCheck" style="font-size:13px; font-weight:bold;">☐</span>
+                    </td>
+                    <td style="width:70%;">
+                        <b>توضیحات:</b> <span id="pdfOffNotes"></span>
+                    </td>
+                </tr>
+                <tr style="height:60px;">
+                    <td style="text-align:center; vertical-align:top; padding-top:10px;">
+                        <b>مهر و امضای فروشنده</b>
+                    </td>
+                    <td style="text-align:center; vertical-align:top; padding-top:10px;">
+                        <b>مهر و امضای خریدار</b>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
     <script src="modules/core.js"></script>
     <script src="modules/inventory.js"></script>
     <script src="modules/sales.js"></script>
     <script src="modules/finance_reports.js"></script>
     <script src="modules/settings_backup.js"></script>
     <script src="modules/invoice_pdf.js"></script>
+    <script src="modules/official_invoice.js"></script>
     
     <!-- فایل‌های ساخته شده در مراحل قبلی (باید در کنار index.html باشند) -->
     <script src="invoiceManager.js"></script>
     <script src="systemLogs.js"></script>
-     <script src="persian-datepicker.min.js"></script>
+    <script src="node_modules/persian-datepicker/dist/js/persian-datepicker.min.js"></script>
 </body>
 </html>

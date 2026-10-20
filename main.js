@@ -13,7 +13,7 @@ const { machineIdSync } = require('node-machine-id');
   
 // 364372d65d92a13c2e436f87781baa22e6ab890eabcbbb155854fe97cd088a90 امیر
 // 0Deacb02f9a415e1cae0fbd609b1dc761e14deb1d8d18f2ccfcb56055f50214a poya
-const ALLOWED_DEVICE_ID = "69feba79c8a224ce7391c845c0a993194e8cb52782bb296bb7af91f7b3ba1ea5"; 
+const ALLOWED_DEVICE_ID = "aed80056b50f31be509ab71cc751b93784ffdf8fcb3acacdd3c186566b4fe812"; 
 // =========================================================
 
 function checkLicense() {

@@ -6,6 +6,7 @@ const { v4: uuidv4 } = require('uuid');
 try {
     window.$ = window.jQuery = require('jquery');
     window.persianDate = require('persian-date');
+    require('persian-datepicker');
 } catch (e) {}
 
 // مسیرها و متغیرهای گلوبال
@@ -156,6 +157,7 @@ window.showPanel = function(id) {
     if (id === 'home') { 
         if (typeof updateChart === 'function') updateChart(); 
         if (typeof updateFinanceWidget === 'function') updateFinanceWidget(); 
+        if (typeof initAllDatepickers === 'function') initAllDatepickers();
     }
     if (id === 'reportsPanel' && typeof loadReports === 'function') loadReports();
     if (id === 'settingsPanel' && typeof loadSettingsUI === 'function') loadSettingsUI();
@@ -164,6 +166,10 @@ window.showPanel = function(id) {
         if (!document.getElementById('invoiceRows').innerHTML.trim() && typeof addInvoiceRow === 'function') {
             addInvoiceRow(); 
         }
+    }
+
+    if (id === 'officialInvoicePanel') {
+        if (typeof initOfficialInvoice === 'function') initOfficialInvoice();
     }
 
     if (id === 'systemLogsPanel' && window.loadSystemLogs) loadSystemLogs();
