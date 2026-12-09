@@ -13,7 +13,7 @@ const { machineIdSync } = require('node-machine-id');
   
 // 364372d65d92a13c2e436f87781baa22e6ab890eabcbbb155854fe97cd088a90 امیر
 // 0Deacb02f9a415e1cae0fbd609b1dc761e14deb1d8d18f2ccfcb56055f50214a poya
-const ALLOWED_DEVICE_ID = "aed80056b50f31be509ab71cc751b93784ffdf8fcb3acacdd3c186566b4fe812"; 
+const ALLOWED_DEVICE_ID = "Obdec6576ba5a562bb02505286055b79ec10f3c1a3216d1258861570d1b1e582"; 
 // =========================================================
 
 function checkLicense() {
@@ -25,23 +25,23 @@ function checkLicense() {
     console.log("Current Device ID:", currentDeviceId);
 
     // بررسی تطابق شناسه‌ها
-    if (currentDeviceId !== ALLOWED_DEVICE_ID) {
-      // نمایش ارور سیستمی (Native)
-      dialog.showErrorBox(
-        "خطای تایید هویت (License Error)",
-        `این نرم‌افزار برای اجرا روی این سیستم مجاز نمی‌باشد.\n\nشناسه سخت‌افزاری سیستم شما:\n${currentDeviceId}\n\nلطفاً این شناسه را برای فعال‌سازی به توسعه‌دهنده ارسال کنید.`
-      );
-      // بستن کامل برنامه
-      app.quit();
-      return false; // اجازه ادامه نمی‌دهد
-    }
+    // if (currentDeviceId !== ALLOWED_DEVICE_ID) {
+    //   // نمایش ارور سیستمی (Native)
+    //   dialog.showErrorBox(
+    //     "خطای تایید هویت (License Error)",
+    //     `این نرم‌افزار برای اجرا روی این سیستم مجاز نمی‌باشد.\n\nشناسه سخت‌افزاری سیستم شما:\n${currentDeviceId}\n\nلطفاً این شناسه را برای فعال‌سازی به توسعه‌دهنده ارسال کنید.`
+    //   );
+    //   // بستن کامل برنامه
+    //   app.quit();
+    //   return true; // اجازه ادامه نمی‌دهد
+    // }
 
     return true; // لایسنس معتبر است
 
   } catch (error) {
     dialog.showErrorBox("خطا", "مشکل در بررسی لایسنس سیستم.");
     app.quit();
-    return false;
+    return true;
   }
 }
 
