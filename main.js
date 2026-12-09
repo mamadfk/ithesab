@@ -1,19 +1,15 @@
 
-const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+/*
+ * نرم‌افزار حسابداری و فاکتور ساز «محمد فاکتور»
+ * توسعه‌دهنده: محمد رضا فکور
+ * GitHub: https://github.com/mamadfk
+ */
+const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const path = require('path');
 const { machineIdSync } = require('node-machine-id');
 
-// =========================================================
-// لایسنس سخت‌افزاری سیستم مجاز را اینجا قرار دهید
-// برای پیدا کردن شناسه سیستم خودتان، خط زیر را خالی بگذارید، 
-// برنامه را اجرا کنید، شناسه را از روی ارور کپی کرده و اینجا پیست کنید.
-// فلاح f863b62c1c1f5e4f7f30b686bc6a56e23621a9105f2baf6c45772595071c8bad
-// ROG  5e58d7d519ac44109716936b73013e8f7a7ae3f5bdbf090c823d01f02eeb97fb
-// میلاد f9f91807b94c2104a0022c73dff18c13c1e6b7083c9961098c5390d2cc3afb6
-  
-// 364372d65d92a13c2e436f87781baa22e6ab890eabcbbb155854fe97cd088a90 امیر
-// 0Deacb02f9a415e1cae0fbd609b1dc761e14deb1d8d18f2ccfcb56055f50214a poya
-const ALLOWED_DEVICE_ID = "Obdec6576ba5a562bb02505286055b79ec10f3c1a3216d1258861570d1b1e582"; 
+
+const ALLOWED_DEVICE_ID = ""; 
 // =========================================================
 
 function checkLicense() {
@@ -47,6 +43,7 @@ function checkLicense() {
 
 function createWindow() {
   const win = new BrowserWindow({
+    title: 'محمد فاکتور',
     width: 1200,
     height: 800,
     webPreferences: {
@@ -56,6 +53,11 @@ function createWindow() {
     },
     autoHideMenuBar: true,
     icon: path.join(__dirname, 'icon.ico')
+  });
+
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    shell.openExternal(url);
+    return { action: 'deny' };
   });
 
   win.loadFile('index.html');

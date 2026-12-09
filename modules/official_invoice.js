@@ -1,3 +1,7 @@
+/*
+ * نرم‌افزار «محمد فاکتور»
+ * توسعه‌دهنده: محمد رضا فکور | GitHub: https://github.com/mamadfk
+ */
 let officialInvoiceRows = [];
 
 function initOfficialInvoice() {

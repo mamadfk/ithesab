@@ -1,9 +1,13 @@
 <!DOCTYPE html>
+<!--
+  نرم‌افزار حسابداری و فاکتور ساز «محمد فاکتور»
+  توسعه‌دهنده: محمد رضا فکور | GitHub: https://github.com/mamadfk
+-->
 <html lang="fa" dir="rtl">
 
 <head>
     <meta charset="UTF-8">
-    <title>حسابداری IT حرفه‌ای</title>
+    <title>محمد فاکتور</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="node_modules/persian-datepicker/dist/css/persian-datepicker.min.css">
     <script src="node_modules/chart.js/dist/chart.umd.js"></script>
@@ -12,6 +16,7 @@
 
 <body>
     <div class="toolbar">
+        <div class="app-brand" title="محمد فاکتور - محمد رضا فکور">🧾 محمد فاکتور</div>
         <button class="btn" onclick="showPanel('home')">🏠داشبورد</button>
         <button class="btn" onclick="showPanel('reportsPanel')">📑 گزارشات</button>
         <button class="btn" onclick="showPanel('invoicePanel')">🧾 صدور فاکتور</button>
@@ -21,6 +26,18 @@
         <button class="btn" onclick="showPanel('settingsPanel')">⚙️ تنظیمات</button>
         <button class="btn" onclick="createBackup()">💾 بکاپ</button>
         <button class="btn" onclick="restoreBackup()">♻️ بازیابی</button>
+    </div>
+
+    <!-- واترمارک ثابت و پس‌زمینه در تمام صفحات برنامه -->
+    <div class="app-bg-watermark" aria-hidden="true">
+        <div>محمد فاکتور</div>
+        <div>محمد رضا فکور</div>
+        <div dir="ltr">https://github.com/mamadfk</div>
+    </div>
+    <div class="app-corner-watermark">
+        <span>محمد فاکتور | محمد رضا فکور</span>
+        <span class="wm-sep">•</span>
+        <a href="https://github.com/mamadfk" dir="ltr" onclick="event.preventDefault(); openExternalLink('https://github.com/mamadfk')">https://github.com/mamadfk</a>
     </div>
 
     <!-- 1. داشبورد -->
@@ -718,6 +735,9 @@
             <div class="pdf-sign-box">مهر و امضای فروشنده</div>
             <div class="pdf-sign-box">مهر و امضای خریدار</div>
         </div>
+        <div class="pdf-watermark">
+            محمد فاکتور | توسعه‌دهنده: محمد رضا فکور — <span dir="ltr">https://github.com/mamadfk</span>
+        </div>
     </div>
 
     <!-- === قالب صورتحساب رسمی فروش کالا و خدمات (چاپ استاندارد A4 افقی) === -->
@@ -892,6 +912,9 @@
                     </td>
                 </tr>
             </table>
+            <div class="pdf-watermark">
+                محمد فاکتور | توسعه‌دهنده: محمد رضا فکور — <span dir="ltr">https://github.com/mamadfk</span>
+            </div>
         </div>
     </div>
 

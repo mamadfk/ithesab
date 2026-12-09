@@ -1,4 +1,5 @@
 // === modules/sales.js ===
+// نرم‌افزار «محمد فاکتور» | توسعه‌دهنده: محمد رضا فکور (https://github.com/mamadfk)
 
 var selectedForSale = [];
 function toggleSelect(id, c, type) { if(c) selectedForSale.push({id, itemType: type}); else selectedForSale = selectedForSale.filter(i => i.id !== id); }

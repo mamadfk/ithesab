@@ -1,3 +1,7 @@
+/*
+ * نرم‌افزار «محمد فاکتور»
+ * توسعه‌دهنده: محمد رضا فکور | GitHub: https://github.com/mamadfk
+ */
 var editingId = null;
 var tempImagePath = null;
 var localStream = null;

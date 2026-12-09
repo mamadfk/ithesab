@@ -1,3 +1,7 @@
+/*
+ * نرم‌افزار «محمد فاکتور»
+ * توسعه‌دهنده: محمد رضا فکور | GitHub: https://github.com/mamadfk
+ */
 const { ipcRenderer, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');

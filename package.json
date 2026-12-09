@@ -1,15 +1,21 @@
 {
-  "description": "نرم افزار حسابداری آی تی حساب",
-  "author": "Mohamed fakoor",
-  "name": "it-accounting",
+  "description": "نرم افزار حسابداری و صدور فاکتور محمد فاکتور - توسعه: محمد رضا فکور (https://github.com/mamadfk)",
+  "author": "محمد رضا فکور <https://github.com/mamadfk>",
+  "name": "mohammad-factor",
   "version": "1.35.0",
+  "homepage": "https://github.com/mamadfk",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mamadfk"
+  },
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "build": "electron-builder"
   },
   "build": {
-    "appId": "com.itaccounting.app",
+    "appId": "com.mohammadfactor.app",
+    "productName": "محمد فاکتور",
     "win": {
       "target": "nsis",
       "icon": "icon.ico"

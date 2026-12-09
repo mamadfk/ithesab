@@ -1,3 +1,7 @@
+/*
+ * نرم‌افزار «محمد فاکتور»
+ * توسعه‌دهنده: محمد رضا فکور | GitHub: https://github.com/mamadfk
+ */
 function showInvoiceTab(id) {
     document.getElementById('newInvoice').style.display = 'none'; 
     document.getElementById('invoiceSettings').style.display = 'none'; 

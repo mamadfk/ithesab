@@ -1,3 +1,7 @@
+/*
+ * نرم‌افزار «محمد فاکتور»
+ * توسعه‌دهنده: محمد رضا فکور | GitHub: https://github.com/mamadfk
+ */
 :root {
     --primary-color: #8b0000; /* قرمز تیره (شرابی) */
     --accent-color: #ff0000;  /* قرمز روشن */
@@ -353,4 +357,78 @@ table.off-border-table td {
 }
 .digit-box:last-child {
     border-left: none;
+}
+
+/* === برند و واترمارک محمد فاکتور === */
+.app-brand {
+    display: flex;
+    align-items: center;
+    padding: 6px 14px;
+    border-radius: 6px;
+    background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+    color: #fff;
+    font-weight: bold;
+    font-size: 15px;
+    margin-left: 6px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.35);
+    white-space: nowrap;
+}
+
+.app-bg-watermark {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-24deg);
+    pointer-events: none;
+    user-select: none;
+    z-index: 500;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.045);
+    font-size: 30px;
+    font-weight: bold;
+    line-height: 1.6;
+    white-space: nowrap;
+}
+
+.app-corner-watermark {
+    position: fixed;
+    bottom: 10px;
+    left: 15px;
+    z-index: 950;
+    background: rgba(24, 24, 24, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 11px;
+    color: #bbb;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.app-corner-watermark .wm-sep {
+    color: #666;
+}
+
+.app-corner-watermark a {
+    color: #74b9ff;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.app-corner-watermark a:hover {
+    text-decoration: underline;
+    color: #a3d5ff;
+}
+
+.pdf-watermark {
+    margin-top: 12px;
+    padding-top: 6px;
+    border-top: 1px dashed #ccc;
+    text-align: center;
+    font-size: 9px;
+    color: #666;
+    direction: rtl;
 }

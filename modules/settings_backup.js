@@ -1,3 +1,7 @@
+/*
+ * نرم‌افزار «محمد فاکتور»
+ * توسعه‌دهنده: محمد رضا فکور | GitHub: https://github.com/mamadfk
+ */
 function loadSettingsUI() {
     const list = document.getElementById('tagsList'); list.innerHTML = '';
     if(!db.settings.tags) db.settings.tags=[];

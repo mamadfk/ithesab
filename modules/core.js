@@ -1,3 +1,7 @@
+/*
+ * نرم‌افزار «محمد فاکتور»
+ * توسعه‌دهنده: محمد رضا فکور | GitHub: https://github.com/mamadfk
+ */
 const { ipcRenderer, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
@@ -30,6 +34,9 @@ window.imagesPath = imagesPath;
 window.userDataPath = userDataPath;
 
 // توابع کمکی و عمومی
+window.openExternalLink = function(url) {
+    if (url) shell.openExternal(url);
+};
 window.formatCurrency = (inp) => { let v = inp.value.replace(/,/g,'').replace(/\D/g,''); inp.value = v ? parseInt(v).toLocaleString() : ''; };
 window.parseCurrency = function(v) { if (!v) return 0; return parseInt(v.toString().replace(/,/g,'').replace(/\D/g,'')) || 0; };
 window.toPersianDate = function(iso) { return iso ? new Date(iso).toLocaleDateString('fa-IR') : '-'; };
